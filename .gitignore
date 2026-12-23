@@ -7,3 +7,4 @@ dist/
 !.env.example
 .claude/settings.local.json
 .screenshots/
+docs/site-plan.md

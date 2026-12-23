@@ -3,7 +3,8 @@
 Rules for anyone changing the Lapstream website, people and coding agents alike. `CLAUDE.md`
 points here. **MUST** has no exceptions; if you depart from a **SHOULD**, say so and why.
 
-Read [`docs/site-plan.md`](docs/site-plan.md) first: it lists the pages and what is undecided.
+[README.md](README.md) covers how the site is built and published. If there is a `docs/site-plan.md`,
+read it first: it is the maintainer's own, and MUST stay out of git.
 
 ## Design
 

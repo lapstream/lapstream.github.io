@@ -1,6 +1,6 @@
 # Copyright and licences
 
-Copyright © 2026 Karl Payne. All rights reserved.
+Copyright © 2026 Karl Payne and contributors. All rights reserved.
 
 This repository is public so the site can be published from it. No licence is given to reuse the
 site's design, code, text or images, or the Lapstream name and logo.
