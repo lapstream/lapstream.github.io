@@ -1,0 +1,12 @@
+---
+import { GUIDE, nav } from '../../data/links'
+---
+
+<ul>
+  {nav.filter(({ href }) => href !== GUIDE).map(({ text, href }) => <li><a href={href}>{text}</a></li>)}
+</ul>
+
+<style>
+  ul { display: flex; gap: 28px; padding: 14px 8px; border-top: 1px solid var(--sl-color-hairline-light); list-style: none; }
+  a { display: block; padding: 5px 0; color: var(--paper); font-weight: 600; text-underline-offset: 5px; }
+</style>

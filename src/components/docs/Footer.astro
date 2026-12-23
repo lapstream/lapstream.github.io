@@ -1,0 +1,16 @@
+---
+import EditLink from '@astrojs/starlight/components/EditLink.astro'
+import Pagination from '@astrojs/starlight/components/Pagination.astro'
+---
+
+<div class="end" data-pagefind-ignore>
+  <EditLink />
+  <Pagination />
+  <p>This guide is © 2025-2026 Karl Payne and contributors, under the <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">Creative Commons Attribution 4.0 licence</a>: copy and adapt it with credit. Its code examples are free to use under CC0. It is published here with its links and layout adapted to this site.</p>
+</div>
+
+<style>
+  .end { display: grid; gap: 24px; margin-top: 56px; }
+  p { font-size: var(--sl-text-sm); line-height: 1.5; color: var(--sl-color-gray-3); }
+  p a { color: inherit; }
+</style>

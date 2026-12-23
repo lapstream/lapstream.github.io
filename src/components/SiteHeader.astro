@@ -1,7 +1,7 @@
 ---
 import black from '../assets/brand/lapstream-logo-black.svg?url'
 import white from '../assets/brand/lapstream-logo-white.svg?url'
-import { DOWNLOAD, GUIDE, REPO } from '../data/links'
+import { nav } from '../data/links'
 ---
 
 <header class="site">
@@ -9,10 +9,8 @@ import { DOWNLOAD, GUIDE, REPO } from '../data/links'
     <img class="white" src={white} alt="" width="139" height="34" />
     <img class="black" src={black} alt="" width="139" height="34" />
   </a>
-  <nav aria-label="Main">
-    <a href={GUIDE}>Guide</a>
-    <a href={REPO}>GitHub</a>
-    <a href={DOWNLOAD}>Download</a>
+  <nav aria-label="Site">
+    {nav.map(({ text, href }) => <a href={href}>{text}</a>)}
   </nav>
 </header>
 

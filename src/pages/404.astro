@@ -1,0 +1,25 @@
+---
+import { DOWNLOAD, GUIDE, guide } from '../data/links'
+import Base from '../layouts/Base.astro'
+---
+
+<Base title="Page not found | Lapstream" description="There is no page at this address." noindex>
+  <section>
+    <h1>That page didn’t finish</h1>
+    <p>There is nothing at this address. It may have moved, or the link may be wrong. You could try:</p>
+    <ul>
+      <li><a href="/">What Lapstream does</a></li>
+      <li><a href={GUIDE}>The user guide</a></li>
+      <li><a href={guide('tutorial/index')}>Your first practice event</a></li>
+      <li><a href={DOWNLOAD}>Downloading Lapstream</a></li>
+    </ul>
+  </section>
+</Base>
+
+<style>
+  section { padding: 24vh 5vw 16vh; }
+  h1 { font: 400 clamp(42px, 5.4vw, 92px)/1.02 Anton, Impact, sans-serif; }
+  p { margin-top: 20px; max-width: 50ch; font-size: 21px; }
+  li a { display: inline-block; padding: 6px 0; font-size: 21px; font-weight: 600; }
+  ul { margin-top: 18px; }
+</style>

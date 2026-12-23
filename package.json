@@ -8,13 +8,20 @@
     "node": ">=22.23.4"
   },
   "scripts": {
+    "guide": "node scripts/guide.ts",
+    "predev": "npm run guide",
+    "prebuild": "npm run guide",
+    "precheck": "npm run guide",
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check": "astro check"
+    "check": "astro check",
+    "links": "node scripts/check-links.ts"
   },
   "dependencies": {
+    "@astrojs/markdown-satteri": "^0.5.1",
     "@astrojs/sitemap": "^3.7.8",
+    "@astrojs/starlight": "^0.43.4",
     "@fontsource/anton": "^5.3.1",
     "@fontsource/barlow-semi-condensed": "^5.3.1",
     "astro": "^7.5.3"

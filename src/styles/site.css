@@ -1,11 +1,3 @@
-:root {
-  --amber: #ffb547;
-  --raspberry: #c4246f;
-  --teal: #097082;
-  --ink: #0e1116;
-  --paper: #f2f4f7;
-}
-
 /* The header can be fixed, and would cover what a link or the Tab key scrolls to. */
 html { scroll-padding-top: 90px; }
 

@@ -1,6 +1,13 @@
+import type { GuidePage } from './guide.ts'
+
 export const REPO = 'https://github.com/lapstream/lapstream'
 export const DOWNLOAD = `${REPO}/releases`
 
-// TODO: point these at /docs/ once the guide is published here.
-export const GUIDE = `${REPO}/tree/main/guide`
-export const guide = (page: string) => `${REPO}/blob/main/guide/${page}.md`
+export const GUIDE = '/docs/'
+export const guide = (page: GuidePage) => `${GUIDE}${page.replace(/index$/, '')}`.replace(/\/?$/, '/')
+
+export const nav = [
+  { text: 'Guide', href: GUIDE },
+  { text: 'GitHub', href: REPO },
+  { text: 'Download', href: DOWNLOAD },
+]
