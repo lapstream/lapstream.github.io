@@ -4,12 +4,24 @@
 // They copy how the app draws them, so check a change here against its overlays.
 import dark from '../assets/brand/lapstream-logo-on-dark.svg?url'
 import light from '../assets/brand/lapstream-logo-on-light.svg?url'
+import { type Theme } from '../scripts/broadcastScene'
 import { raceAt, TRACK_ARROWS, TRACK_PATH, TRACK_PIECES } from '../scripts/demoRace'
 
-const race = raceAt(82)
+interface Props {
+  theme?: Theme
+  seconds?: number
+  label?: string
+}
+
+const {
+  theme = 'navy',
+  seconds = 82,
+  label = 'Example: a live race on the stream, with race progress, a track map, the closest battle and a card for each of four pilots',
+} = Astro.props
+const race = raceAt(seconds)
 ---
 
-<div class="scene-box" data-broadcast data-theme="navy" role="img" aria-label="Example: a live race on the stream, with race progress, a track map, the closest battle and a card for each of four pilots">
+<div class="scene-box" data-broadcast data-theme={theme} role="img" aria-label={label}>
   <div class="view">
     <div class="title widget">
       <img class="for-dark" src={dark} alt="" width="261" height="64" /><img class="for-light" src={light} alt="" width="261" height="64" />

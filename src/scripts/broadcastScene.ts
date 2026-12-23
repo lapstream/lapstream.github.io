@@ -1,5 +1,7 @@
 import { raceAt } from './demoRace'
 
+export type Theme = 'navy' | 'green' | 'light'
+
 // Drives BroadcastScene.astro: how much of its keyline is drawn, the race's clock, and its theme.
 export function broadcastScene(box: HTMLElement) {
   const all = <T extends Element = HTMLElement>(q: string) => [...box.querySelectorAll<T>(q)]
@@ -47,6 +49,6 @@ export function broadcastScene(box: HTMLElement) {
       set(one('[data-battle-gap]'), race.battle.text)
       one('[data-battle-bar]').style.transform = `scaleX(${race.battle.close})`
     },
-    theme(name: 'navy' | 'green' | 'light') { box.dataset.theme = name },
+    theme(name: Theme) { box.dataset.theme = name },
   }
 }

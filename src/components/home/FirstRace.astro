@@ -1,0 +1,24 @@
+---
+import virtual from '../../assets/timers/virtual-laprf.svg?url'
+import { firstRace as t } from '../../data/homeText'
+---
+
+<section>
+  <h2>{t.heading}</h2>
+  <img src={virtual} alt="" width="330" height="164" />
+  <p>{t.text}</p>
+  <p class="links"><a class="download" href={t.download.href}>{t.download.text}</a><a href={t.tutorial.href}>{t.tutorial.text}</a></p>
+</section>
+
+<style>
+  section { padding: 16vh 5vw 18vh; overflow: hidden; }
+  h2 { font-size: clamp(56px, 8.3vw, 190px); line-height: 1.05; }
+  img { float: right; width: 36vw; height: auto; margin: 26px 2vw 0 4vw; }
+  p { margin-top: 26px; max-width: 50ch; font-size: 21px; }
+  .links { display: flex; flex-wrap: wrap; gap: 14px 30px; margin-top: 34px; font-weight: 600; }
+  a { padding: 12px 0; }
+  .download { padding: 12px 24px; background: var(--amber); color: var(--ink); text-decoration: none; }
+  .download:hover { text-decoration: underline; }
+  .download:focus-visible { outline-color: var(--paper); }
+  @media (max-width: 800px) { img { float: none; display: block; width: 250px; margin: 24px 0 0; } }
+</style>

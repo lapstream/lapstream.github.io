@@ -1,0 +1,36 @@
+:root {
+  --amber: #ffb547;
+  --raspberry: #c4246f;
+  --teal: #097082;
+  --ink: #0e1116;
+  --paper: #f2f4f7;
+}
+
+/* The header can be fixed, and would cover what a link or the Tab key scrolls to. */
+html { scroll-padding-top: 90px; }
+
+body {
+  margin: 0;
+  background: var(--ink);
+  color: var(--paper);
+  font: 500 19px/1.45 'Barlow Semi Condensed', 'Arial Narrow', sans-serif;
+}
+
+h1, h2, h3, p, ul, ol { margin: 0; }
+h2, h3 { font-family: Anton, Impact, sans-serif; font-weight: 400; }
+ul, ol { padding: 0; list-style: none; }
+a { color: inherit; text-underline-offset: 5px; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+main:focus { outline: none; }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip { position: fixed; z-index: 3; top: 12px; left: 12px; padding: 10px 18px; background: var(--paper); color: var(--ink); font-weight: 600; }
+.skip:not(:focus) { transform: translateY(-300%); }

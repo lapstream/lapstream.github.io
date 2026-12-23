@@ -1,0 +1,47 @@
+---
+import fpvgate from '../../assets/timers/fpvgate.svg?url'
+import laprf from '../../assets/timers/laprf.svg?url'
+import rotorhazard from '../../assets/timers/rotorhazard.svg?url'
+import { hardware as t } from '../../data/homeText'
+
+const timers = [
+  { ...t.laprf, picture: laprf, width: 330, height: 164 },
+  { ...t.fpvgate, picture: fpvgate, width: 256, height: 160 },
+  { ...t.rotorhazard, picture: rotorhazard, width: 330, height: 184, planned: true },
+]
+---
+
+<section>
+  <h2>{t.heading}</h2>
+  <p>{t.text} <a href={t.link.href}>{t.link.text}</a></p>
+  <ul>
+    {timers.map((timer) => (
+      <li class:list={{ planned: 'planned' in timer }}>
+        <img src={timer.picture} alt="" width={timer.width} height={timer.height} />
+        <h3>{timer.name}</h3>
+        <p>{timer.text} {timer.link && <a href={timer.link.href}>{timer.link.text}</a>}</p>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  section { padding: 16vh 5vw 0; overflow: hidden; }
+  h2 { font-size: clamp(42px, 5.4vw, 92px); line-height: 1.02; }
+  p { margin-top: 20px; max-width: 50ch; font-size: 21px; text-wrap: pretty; }
+  ul { --stand: min(13vw, 230px); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 4vw; position: relative; margin-top: 9vh; }
+  /* The page's line, one last time, for the timers to stand on. */
+  ul::before { content: ''; position: absolute; top: calc(var(--stand) - 3px); right: -5vw; left: -5vw; height: 4px; background: var(--amber); }
+  img { display: block; position: relative; height: var(--stand); width: auto; }
+  .planned img { opacity: 0.55; }
+  h3 { margin-top: 26px; font-size: clamp(25px, 2.1vw, 38px); line-height: 1.1; text-wrap: balance; }
+  li p { margin-top: 8px; max-width: 32ch; font-size: 19px; }
+  @media (max-width: 800px) {
+    ul { --stand: 128px; display: block; margin-top: 9vh; }
+    ul::before { display: none; }
+    li + li { margin-top: 44px; }
+    h3 { position: relative; margin-top: 0; padding-top: 18px; font-size: 27px; }
+    h3::before { content: ''; position: absolute; top: 0; right: -5vw; left: -5vw; height: 4px; background: var(--amber); }
+    img { margin-bottom: -3px; z-index: 1; }
+  }
+</style>

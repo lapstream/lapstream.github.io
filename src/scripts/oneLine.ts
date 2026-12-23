@@ -1,7 +1,7 @@
 import { broadcastScene } from './broadcastScene'
 import { RACE_SECONDS } from './demoRace'
 
-// The motion test's engine. One line runs through one flat world, x along it and y down: in from
+// The home page's engine. One line runs through one flat world, x along it and y down: in from
 // the right, round the logo, over the laps, on as the wires between the format's cards, and into the
 // edge of a broadcast. `u` is a distance along that line, and scrolling moves its head. A camera
 // drives both the CSS 3D cards and the canvas line, so `project` must stay in step with the
@@ -83,7 +83,8 @@ export function startOneLine(track: HTMLElement) {
   scenes[1].append(...nodes.map((n) => n.el), screen.el)
   track.classList.add('live')
 
-  let W = 0, H = 0, narrow = false
+  // H is the height that is always in view; FULL is the stage's, which a phone's address bar may cover.
+  let W = 0, H = 0, FULL = 0, narrow = false
   let lap = 0, peakH = 0, introH = 0, peakW = 0, thin = 0, digit = 0
   let k = 0, lineStart = 0, markX = 0, uMark = 0, uRest = 0, uTip = 0, tip: Point = { x: 0, y: 0 }
   let mark: Mark[] = []
@@ -98,7 +99,8 @@ export function startOneLine(track: HTMLElement) {
 
   function measure() {
     W = innerWidth
-    H = stage.clientHeight
+    H = hero.clientHeight
+    FULL = stage.clientHeight
     narrow = W <= 800
     thin = narrow ? 4 : 5
     lap = Math.max(W * 0.72, Math.min(W * 0.98, 520))
@@ -199,10 +201,10 @@ export function startOneLine(track: HTMLElement) {
     stop({ ...watch, rx: 6 * rad, rz: (narrow ? 1 : 2) * rad }, xToU(screen.x), H * 0.5, H * 1.9)
     const end = stops[THEMES]
     total = end.at + end.travel + end.dwell
-    track.style.height = `${total + H}px`
+    track.style.height = `${total + FULL}px`
 
     const dpr = Math.min(devicePixelRatio, 2)
-    ;[ground, line].forEach((c) => { c.width = W * dpr; c.height = H * dpr })
+    ;[ground, line].forEach((c) => { c.width = W * dpr; c.height = FULL * dpr })
     ;[g, l].forEach((c) => c.setTransform(dpr, 0, 0, dpr, 0, 0))
   }
 
@@ -307,7 +309,7 @@ export function startOneLine(track: HTMLElement) {
     })
     const done = floods.filter((f) => f === 1).length
     g.fillStyle = grounds[done]
-    g.fillRect(0, 0, W, H)
+    g.fillRect(0, 0, W, FULL)
 
     const top = project({ x: 0, y: headX < tip.x ? -introH : -peakH }, 0, camera).y, foot = project({ x: 0, y: 0 }, 0, camera).y
     if (flat > 0 && done < 2) {
@@ -457,6 +459,7 @@ export function startOneLine(track: HTMLElement) {
       const end = i === notes.length - 1 ? 0 : smooth((scroll - to) / (travel * 0.22))
       const shown = smooth((scroll - from) / (travel * 0.28)) * (1 - end)
       note.style.opacity = String(shown)
+      note.style.pointerEvents = shown > 0.5 ? 'auto' : ''
       const beside = i > 0 && NOTE_STOPS[i] !== OVERVIEW
       if ((beside || (narrow && i)) && shown > covered) { covered = shown; noted = NOTE_STOPS[i] }
       const lift = beside && !narrow ? -50 : 0
@@ -485,11 +488,11 @@ export function startOneLine(track: HTMLElement) {
     // The line fades out where a note's words are, and so does a card on its way past.
     const clearing = `rgba(0,0,0,${1 - covered})`
     const mask = !covered ? 'none' : narrow
-      ? `linear-gradient(to top, ${clearing} 32%, #000 38%)`
+      ? `linear-gradient(#000 ${H * 0.62}px, ${clearing} ${H * 0.68}px)`
       : `linear-gradient(to right, ${clearing} 37%, #000 43%)`
     ;[line, scenes[1].parentElement!].forEach((el) => { el.style.maskImage = mask })
 
-    l.clearRect(0, 0, W, H)
+    l.clearRect(0, 0, W, FULL)
     const z = (1 - flat) * (THICKNESS / 2)
     const swell = smooth((intro - 0.66) / 0.24)
     const markWidth = mix(thin, 7 * k, swell)
@@ -549,10 +552,24 @@ export function startOneLine(track: HTMLElement) {
     requestAnimationFrame(render)
   }
 
-  document.fonts.ready.then(() => {
+  // Its words would jump as the fonts arrive, so they wait; a slow font can only hold things up so long.
+  hero.style.visibility = 'hidden'
+  Promise.race([document.fonts.ready, new Promise((go) => setTimeout(go, 2500))]).then(() => {
     measure()
     wake()
     addEventListener('scroll', wake, { passive: true })
-    addEventListener('resize', () => { measure(); wake() })
+    addEventListener('resize', () => {
+      // A phone's address bar sliding away is a resize too, and changes nothing here.
+      if (innerWidth === W && hero.clientHeight === H && stage.clientHeight === FULL) return
+      measure()
+      wake()
+    })
+    document.fonts.ready.then(() => { measure(); wake() })
+    // Tabbing to a link in a note that isn't showing goes to that note.
+    notes.forEach((note, i) => note.addEventListener('focusin', () => {
+      if (Number(note.style.opacity) > 0.9) return
+      const own = stops[NOTE_STOPS[i]]
+      scrollTo(0, track.offsetTop + (own ? own.at + own.travel + own.dwell * 0.2 : lapScroll * 0.65))
+    }))
   })
 }

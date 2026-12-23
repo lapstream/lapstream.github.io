@@ -42,10 +42,12 @@ function onTrack(share: number) {
 }
 
 // The line as the app's map colours it: pale blue at the start, round to white at the finish.
-export const TRACK_PIECES = trackPoints.slice(1).map((p, i) => {
-  const share = i / (trackPoints.length - 2), a = trackPoints[i]
+const PIECE = 4
+export const TRACK_PIECES = Array.from({ length: (trackPoints.length - 1) / PIECE }, (_, i) => {
+  const share = (i * PIECE) / (trackPoints.length - 1 - PIECE)
+  const points = trackPoints.slice(i * PIECE, (i + 1) * PIECE + 1)
   const colour = [163, 184, 208].map((v) => Math.round(v + (255 - v) * share))
-  return { d: `M${a.x.toFixed(1)} ${a.y.toFixed(1)}L${p.x.toFixed(1)} ${p.y.toFixed(1)}`, colour: `rgb(${colour.join(' ')})` }
+  return { d: `M${points.map((p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join('L')}`, colour: `rgb(${colour.join(' ')})` }
 })
 
 // Where the arrows sit, and which way the track runs there.
