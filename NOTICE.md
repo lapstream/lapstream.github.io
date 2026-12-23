@@ -18,4 +18,9 @@ Lapstream's demo, and are copies of `server/assets/demo-headshots/` in its repos
 The timer drawings in `src/assets/timers/` are Lapstream's own, copied from
 `frontend/public/assets/timers/` in its repository.
 
+The icons `public/favicon.ico` and `public/apple-touch-icon.png` are made from `public/favicon.svg`, a copy
+of Lapstream's icon, by `scripts/icons.ts`.
+
+The sharing image `src/assets/share.png` was drawn for this site, using Lapstream's logo.
+
 Fonts and packages from others keep their own licences.

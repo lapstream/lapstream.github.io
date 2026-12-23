@@ -16,6 +16,11 @@ export default defineConfig({
       title: 'Lapstream guide',
       disable404Route: true,
       locales: { root: { label: 'English', lang: 'en-GB' } },
+      // Starlight's own say "Lapstream guide", and give the language in a form Open Graph doesn't use.
+      head: [
+        { tag: 'meta', attrs: { property: 'og:site_name', content: 'Lapstream' } },
+        { tag: 'meta', attrs: { property: 'og:locale', content: 'en_GB' } },
+      ],
       customCss: ['./src/styles/docs.css'],
       markdown: { processedDirs: ['./.guide/pages'] },
       sidebar: menu.map(({ label, pages }) => ({ label, items: Object.keys(pages).map(slug) })),
