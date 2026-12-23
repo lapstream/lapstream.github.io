@@ -185,7 +185,7 @@ export function startOneLine(track: HTMLElement) {
     }, xToU(lastNode.x + lastNode.w))
 
     finish = lastNode.x + lastNode.w + Math.max(W * 1.1, 760)
-    stop(follow(finish + W * 0.35), xToU(finish + W * 0.35), H * 1.3, 0)
+    stop(follow(finish + W * 0.35), xToU(finish + W * 0.35), H * 0.7, 0)
 
     // The line runs in level with the screen's top edge and becomes its keyline.
     screen.x = finish + W
@@ -197,7 +197,7 @@ export function startOneLine(track: HTMLElement) {
       f: narrow ? Math.min((W * 0.9) / screen.w, (H * 0.53) / screen.h) : Math.min((W * 0.53) / screen.w, (H * 0.74) / screen.h),
       rx: 9 * rad, rz: (narrow ? -1.5 : -3) * rad, ox: narrow ? 0 : W * 0.205, oy: narrow ? -H * 0.14 : 0,
     }
-    stop(watch, xToU(screen.x), H, H * 2.4)
+    stop(watch, xToU(screen.x), H * 0.65, H * 2.4)
     stop({ ...watch, rx: 6 * rad, rz: (narrow ? 1 : 2) * rad }, xToU(screen.x), H * 0.5, H * 1.9)
     const end = stops[THEMES]
     total = end.at + end.travel + end.dwell
