@@ -1,7 +1,11 @@
+import { broadcastScene } from './broadcastScene'
+import { RACE_SECONDS } from './demoRace'
+
 // The motion test's engine. One line runs through one flat world, x along it and y down: in from
-// the right, round the logo, over the laps, and on as the wires between the format's cards. `u` is
-// a distance along that line, and scrolling moves its head. A camera drives both the CSS 3D cards
-// and the canvas line, so `project` must stay in step with the transform `render` puts on the scenes.
+// the right, round the logo, over the laps, on as the wires between the format's cards, and into the
+// edge of a broadcast. `u` is a distance along that line, and scrolling moves its head. A camera
+// drives both the CSS 3D cards and the canvas line, so `project` must stay in step with the
+// transform `render` puts on the scenes.
 
 const PERSPECTIVE = 1400
 const THICKNESS = 22
@@ -11,6 +15,7 @@ const AMBER = [255, 181, 71]
 const PINK = [255, 92, 168]
 const RASPBERRY = [196, 36, 111]
 const CYAN = [53, 208, 229]
+const TEAL = [9, 112, 130]
 
 // The logo's strokes, in the 64-unit box of brand/build.js, and that box's place in the logo file.
 const CLIMB = [[8, 50], [18, 50], [34, 38], [41, 24]]
@@ -29,6 +34,8 @@ const INTRO_SECONDS = 4
 type Colour = number[]
 type Point = { x: number; y: number }
 type Camera = { cx: number; cy: number; f: number; rx: number; rz: number; ox: number; oy: number }
+// A place the camera stops: how far the line has come, and the scrolling it takes to get there and leave.
+type Stop = { camera: Camera; u: number; travel: number; dwell: number; at: number }
 type Mark = Point & { u: number; colour: Colour; erase: boolean }
 
 const clamp = (v: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v))
@@ -67,8 +74,13 @@ export function startOneLine(track: HTMLElement) {
   const nodes = $$('[data-node]').map((el, i) => ({
     el, x: 0, y: NODE_Y[i], w: 0, h: 0, ports: [] as number[], landed: 0, speed: 0,
   }))
+  const screen = { el: $('[data-screen]'), x: 0, w: 0, h: 0 }
+  const broadcast = broadcastScene($('[data-broadcast]'))
+  // The stop each note belongs to: the first is the laps', and the finishing pass has none.
+  const NOTE_STOPS = [-1, 0, 1, 2, 3, 4, 5, 7, 8]
+  const OVERVIEW = 5, FINISH = 6, SCREEN = 7, THEMES = 8
   scenes[0].append(lapList, ...flags.map((f) => f.el))
-  scenes[1].append(...nodes.map((n) => n.el))
+  scenes[1].append(...nodes.map((n) => n.el), screen.el)
   track.classList.add('live')
 
   let W = 0, H = 0, narrow = false
@@ -77,8 +89,8 @@ export function startOneLine(track: HTMLElement) {
   let mark: Mark[] = []
   let passes: number[] = []
   let route: Point[] = []
-  let rest: Camera, stops: Camera[] = [], stopU: number[] = []
-  let lapScroll = 0, travel = 0, dwell = 0, total = 0, uLaps = 0
+  let rest: Camera, stops: Stop[] = [], finish = 0
+  let lapScroll = 0, travel = 0, total = 0, uLaps = 0
   let scroll = 0, intro = 0, last = 0, running = false
 
   const peak = (d: number, h = peakH, w = peakW) =>
@@ -149,32 +161,52 @@ export function startOneLine(track: HTMLElement) {
     })
 
     const rad = Math.PI / 180
-    stops = nodes.map((n) => {
+    travel = H * 0.85
+    stops = []
+    const stop = (camera: Camera, u: number, go = travel, dwell = H * 0.75) => {
+      const before = stops.at(-1)
+      stops.push({ camera, u, travel: go, dwell, at: before ? before.at + before.travel + before.dwell : lapScroll })
+    }
+    uLaps = xToU(passes.at(-1)! + W * 0.5)
+    lapScroll = (uLaps - uRest) / 1.7
+    nodes.forEach((n, i) => {
       const f = narrow ? Math.min((W * 0.74) / n.w, (H * 0.44) / n.h) : Math.min((W * 0.4) / n.w, (H * 0.72) / n.h)
-      return {
+      stop({
         cx: n.x + n.w / 2, cy: n.y, f, rx: (narrow ? 26 : 30) * rad, rz: (narrow ? -9 : -13) * rad,
         ox: narrow ? 0 : W * 0.2, oy: narrow ? -H * 0.17 : 0,
-      }
+      }, xToU(n.x + n.w + (i === nodes.length - 1 ? 0 : 60)))
     })
     const lastNode = nodes[nodes.length - 1], span = lastNode.x + lastNode.w - nodes[0].x
-    stops.push({
+    stop({
       cx: nodes[0].x + span / 2, cy: 0, f: narrow ? (H * 0.55) / span : (W * 0.84) / span,
       rx: (narrow ? 14 : 30) * rad, rz: (narrow ? -68 : -9) * rad, ox: 0, oy: narrow ? -H * 0.14 : -H * 0.07,
-    })
-    uLaps = xToU(passes.at(-1)! + W * 0.5)
-    stopU = nodes.map((n, i) => xToU(n.x + n.w + (i === nodes.length - 1 ? 0 : 60)))
-    stopU.push(xToU(lastNode.x + lastNode.w))
+    }, xToU(lastNode.x + lastNode.w))
 
-    lapScroll = (uLaps - uRest) / 1.7
-    travel = H * 0.85
-    dwell = H * 0.75
-    total = lapScroll + stops.length * (travel + dwell)
+    finish = lastNode.x + lastNode.w + Math.max(W * 1.1, 760)
+    stop(follow(finish + W * 0.35), xToU(finish + W * 0.35), H * 1.3, 0)
+
+    // The line runs in level with the screen's top edge and becomes its keyline.
+    screen.x = finish + W
+    screen.w = screen.el.offsetWidth
+    screen.h = screen.el.offsetHeight
+    screen.el.style.transform = `translate(${screen.x}px, -2px)`
+    const watch = {
+      cx: screen.x + screen.w / 2, cy: screen.h / 2,
+      f: narrow ? Math.min((W * 0.9) / screen.w, (H * 0.53) / screen.h) : Math.min((W * 0.53) / screen.w, (H * 0.74) / screen.h),
+      rx: 9 * rad, rz: (narrow ? -1.5 : -3) * rad, ox: narrow ? 0 : W * 0.205, oy: narrow ? -H * 0.14 : 0,
+    }
+    stop(watch, xToU(screen.x), H, H * 3.6)
+    stop({ ...watch, rx: 6 * rad, rz: (narrow ? 1 : 2) * rad }, xToU(screen.x), H * 0.5, H * 1.9)
+    const end = stops[THEMES]
+    total = end.at + end.travel + end.dwell
     track.style.height = `${total + H}px`
 
     const dpr = Math.min(devicePixelRatio, 2)
     ;[ground, line].forEach((c) => { c.width = W * dpr; c.height = H * dpr })
     ;[g, l].forEach((c) => c.setTransform(dpr, 0, 0, dpr, 0, 0))
   }
+
+  const follow = (x: number, lead = narrow ? 0.44 : 0.38): Camera => ({ cx: x - W * lead, cy: H * -0.12, f: 1, rx: 0, rz: 0, ox: 0, oy: 0 })
 
   const xToU = (x: number) => uTip + x - tip.x
 
@@ -200,6 +232,8 @@ export function startOneLine(track: HTMLElement) {
       return { x: mix(a.x, b.x, t), y: mix(a.y, b.y, t) }
     }
     const x = tip.x + u - uTip
+    const last = route[route.length - 1]
+    if (x > last.x) return { x, y: mix(last.y, 0, smooth((x - last.x) / 300)) - peak(x - finish) }
     if (x >= route[0].x) return { x, y: wireY(route, x) }
     // Leaves the logo the way the dot was heading, then settles onto the laps' level.
     const run = 90 * k, t = clamp((x - tip.x) / run)
@@ -223,15 +257,17 @@ export function startOneLine(track: HTMLElement) {
     let prev = project(at(from), z, c)
     for (let u = from; u < to;) {
       const x = at(u).x
-      const steep = (u > uMark - 20 && u < uTip + 90 * k) || [0, ...passes].some((p) => Math.abs(x - p) < peakW * 4)
+      const steep = (u > uMark - 20 && u < uTip + 90 * k) || [0, ...passes, finish].some((p) => Math.abs(x - p) < peakW * 4)
       u = Math.min(to, u + (steep ? 2 : 9))
       const p = project(at(u), z, c)
-      l.strokeStyle = colour(u)
-      l.lineWidth = Math.max(1, width(u) * p.scale)
-      l.beginPath()
-      l.moveTo(prev.x, prev.y)
-      l.lineTo(p.x, p.y)
-      l.stroke()
+      if (Math.max(p.x, prev.x) > -40 && Math.min(p.x, prev.x) < W + 40) {
+        l.strokeStyle = colour(u)
+        l.lineWidth = Math.max(1, width(u) * p.scale)
+        l.beginPath()
+        l.moveTo(prev.x, prev.y)
+        l.lineTo(p.x, p.y)
+        l.stroke()
+      }
       prev = p
     }
     return prev
@@ -263,9 +299,9 @@ export function startOneLine(track: HTMLElement) {
 
   function drawGround(camera: Camera, headX: number, floods: number[], colour: Colour, echo: number, flat: number) {
     // Each ground is lit from the top left, so a flood arrives with its own light.
-    const grounds = [[INK, [0, 0, 0]], [AMBER, [244, 110, 40]], [RASPBERRY, [90, 0, 80]]].map(([base, shade]) => {
+    const grounds = [[INK, [0, 0, 0]], [AMBER, [244, 110, 40]], [RASPBERRY, [90, 0, 80]], [TEAL, [0, 50, 85]]].map(([base, shade]) => {
       const fill = g.createLinearGradient(0, 0, W * 0.6, H)
-      fill.addColorStop(0, rgba(blend(base, [255, 255, 255], 0.08)))
+      fill.addColorStop(0, rgba(blend(base, [255, 255, 255], 0.03)))
       fill.addColorStop(1, rgba(blend(base, shade, 0.3)))
       return fill
     })
@@ -285,10 +321,16 @@ export function startOneLine(track: HTMLElement) {
     }
     floods.forEach((f, i) => {
       if (f <= 0 || f >= 1 || i < done) return
-      const at = i === 0 ? passes[0] : passes.at(-1)!
+      const at = [passes[0], passes.at(-1)!, finish][i]
       fillPeak(at, Infinity, peakH * (1 + f * f * 9), peakW * (1 + f * f * 130), f * H * 1.4, camera, grounds[i + 1])
     })
 
+    if (done === 2 && headX > finish - W) {
+      const fade = g.createLinearGradient(0, top, 0, foot)
+      fade.addColorStop(0, rgba(TEAL, 0.95))
+      fade.addColorStop(1, rgba(TEAL, 0.05))
+      fillPeak(finish, headX, peakH, peakW, 0, camera, fade)
+    }
     if (flat <= 0) return
 
     // Time marks, every five seconds of the race.
@@ -343,26 +385,26 @@ export function startOneLine(track: HTMLElement) {
     const flown = 1 - (1 - clamp((intro - 0.08) / 0.84)) ** 1.5
     let head = mix(lineStart, uRest, flown)
     let camera: Camera
-    const follow = (x: number, lead: number): Camera => ({ cx: x - W * lead, cy: H * -0.12, f: 1, rx: 0, rz: 0, ox: 0, oy: 0 })
+    let past = -1
     if (scroll <= lapScroll) {
       if (scroll > 0) head = mix(uRest, uLaps, scroll / lapScroll)
       const x = pointAt(head).x
       if (intro < 1) {
         const lead = mix(0.54, 0.38, smooth((head - lineStart) / W))
         camera = mixCamera({ ...follow(x, lead), cy: rest.cy }, rest, smooth((intro - 0.42) / 0.44))
-      } else camera = mixCamera(rest, follow(x, narrow ? 0.44 : 0.38), smooth((head - uRest) / (W * 0.8)))
+      } else camera = mixCamera(rest, follow(x), smooth((head - uRest) / (W * 0.8)))
     } else {
-      const at = scroll - lapScroll
-      const i = Math.min(stops.length - 1, Math.floor(at / (travel + dwell)))
-      const t = clamp((at - i * (travel + dwell)) / travel)
-      head = mix(i ? stopU[i - 1] : uLaps, stopU[i], smooth(t * 1.2))
-      const from = i ? stops[i - 1] : follow(pointAt(uLaps).x, narrow ? 0.44 : 0.38)
-      camera = mixCamera(from, stops[i], smooth(t))
-      if (i > 0 && i < stops.length - 1) camera.f *= 1 - 0.28 * Math.sin(Math.PI * smooth(t))
+      const i = stops.findLastIndex((s) => scroll > s.at), to = stops[i], from = stops[i - 1]
+      const t = clamp((scroll - to.at) / to.travel)
+      past = i
+      // Into and out of the finishing pass the line keeps running, rather than easing at each end.
+      head = mix(from ? from.u : uLaps, to.u, i === FINISH ? t * t * (2 - t) : i === SCREEN ? 1 - (1 - t) ** 1.6 : smooth(t * 1.2))
+      camera = mixCamera(from ? from.camera : follow(pointAt(uLaps).x), to.camera, smooth(i === FINISH ? t * 1.5 : t))
+      if (i > 0 && i < OVERVIEW) camera.f *= 1 - 0.28 * Math.sin(Math.PI * smooth(t))
     }
     const headAt = pointAt(head)
     const flat = 1 - clamp((scroll - lapScroll) / (travel * 0.35))
-    const floods = [passes[0], passes.at(-1)!].map((p, i) => clamp((headAt.x - p) / (W * (i ? 0.72 : 0.55))))
+    const floods = [passes[0], passes.at(-1)!, finish].map((p, i) => clamp((headAt.x - p) / (W * [0.55, 0.72, 0.6][i])))
     if (scroll > lapScroll + travel * 0.5) floods[1] = 1
     // The line changes colour once the flood is behind most of it.
     const turned = floods.map((f) => smooth((f - 0.3) / 0.35))
@@ -371,6 +413,7 @@ export function startOneLine(track: HTMLElement) {
     const arrived = intro > 0.9
     track.classList.toggle('arrived', arrived)
     track.classList.toggle('past-hero', headAt.x > passes[0])
+    track.classList.toggle('past-end', scrollY - track.offsetTop > total + 4)
     track.classList.toggle('on-amber', floods[0] > 0.6 && floods[1] < 0.4)
 
     const css = `translateZ(${PERSPECTIVE - PERSPECTIVE / camera.f}px) rotateX(${camera.rx}rad) rotateZ(${camera.rz}rad) translate3d(${-camera.cx}px, ${-camera.cy}px, 0)`
@@ -406,23 +449,41 @@ export function startOneLine(track: HTMLElement) {
       n.el.style.opacity = String(clamp(n.landed * 2.5))
       n.el.style.transform = `translate3d(${n.x}px, ${n.y - n.h / 2}px, ${up * 260}px) rotateX(${up * 30}deg) rotateY(${up * -18}deg)`
     })
-    let covered = 0
+    let covered = 0, noted = -1
     notes.forEach((note, i) => {
-      const from = i ? lapScroll + (i - 1) * (travel + dwell) + travel * 0.72 : lapScroll * 0.42
-      const to = i ? lapScroll + i * (travel + dwell) : lapScroll * 0.85
+      const own = stops[NOTE_STOPS[i]]
+      const from = own ? own.at + own.travel * 0.72 : lapScroll * 0.42
+      const to = own ? own.at + own.travel + own.dwell : lapScroll * 0.85
       const end = i === notes.length - 1 ? 0 : smooth((scroll - to) / (travel * 0.22))
       const shown = smooth((scroll - from) / (travel * 0.28)) * (1 - end)
       note.style.opacity = String(shown)
-      if (i > 0 && (narrow || i < notes.length - 1)) covered = Math.max(covered, shown)
-      const lift = i > 0 && i < notes.length - 1 && !narrow ? -50 : 0
+      const beside = i > 0 && NOTE_STOPS[i] !== OVERVIEW
+      if ((beside || (narrow && i)) && shown > covered) { covered = shown; noted = NOTE_STOPS[i] }
+      const lift = beside && !narrow ? -50 : 0
       note.style.transform = `translateY(calc(${lift}% + ${(1 - shown) * (end ? -30 : 30)}px))`
     })
 
-    // The line and the card just passed fade out where a note's words are.
+    // On the way to the overview every card is wanted again.
+    nodes.forEach((n, i) => { if (noted < OVERVIEW && i < noted) n.el.style.opacity = String(1 - covered) })
+
+    // The line draws the screen's keyline, the race runs, and then the scene changes its theme.
+    const onAir = stops[SCREEN], styled = stops[THEMES]
+    const aired = clamp((scroll - onAir.at - onAir.travel * 0.96) / onAir.dwell)
+    const drawn = clamp(aired / 0.16)
+    screen.el.style.visibility = past >= SCREEN ? 'visible' : 'hidden'
+    screen.el.style.setProperty('--solid', String(smooth((drawn - 0.4) / 0.6)))
+    if (past >= SCREEN) {
+      broadcast.frame(drawn)
+      broadcast.race(mix(-3, RACE_SECONDS + 4, clamp((aired - 0.2) / 0.76)))
+      const look = clamp((scroll - styled.at - styled.travel) / styled.dwell)
+      broadcast.theme(past < THEMES || look < 0.12 ? 'navy' : look < 0.55 ? 'green' : 'light')
+    }
+
+    // The line fades out where a note's words are, and so does a card on its way past.
     const clearing = `rgba(0,0,0,${1 - covered})`
     const mask = !covered ? 'none' : narrow
       ? `linear-gradient(to top, ${clearing} 32%, #000 38%)`
-      : `linear-gradient(to right, ${clearing} 40%, #000 48%)`
+      : `linear-gradient(to right, ${clearing} 37%, #000 43%)`
     ;[line, scenes[1].parentElement!].forEach((el) => { el.style.maskImage = mask })
 
     l.clearRect(0, 0, W, H)
@@ -437,7 +498,8 @@ export function startOneLine(track: HTMLElement) {
     const colour = (u: number) => {
       if (u < uMark) return rgba(AMBER)
       if (u < uTip) return rgba(mark.find((m) => m.u >= u)!.colour)
-      return rgba(blend(blend(CYAN, INK, turned[0]), PAPER, turned[1]))
+      const joining = smooth((tip.x + u - uTip - screen.x + 420) / 400)
+      return rgba(blend(blend(blend(CYAN, INK, turned[0]), PAPER, turned[1]), AMBER, joining))
     }
     const main = (from: number, to: number) => strokeLine(from, to, pointAt, z, camera, width, colour)
     const uLoop = mark[40].u
@@ -471,7 +533,7 @@ export function startOneLine(track: HTMLElement) {
     l.fillStyle = rgba(blend(PAPER, AMBER, floods[1]))
     l.beginPath()
     l.arc(dot.x, dot.y, size * dot.scale, 0, Math.PI * 2)
-    l.fill()
+    if (!drawn) l.fill()
 
     if (moving) requestAnimationFrame(render)
     else running = false

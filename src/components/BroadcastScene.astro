@@ -1,0 +1,170 @@
+---
+// A live scene made of Lapstream's own overlays: the title, race progress, race status, track map,
+// battle and pace cards, in its three built-in themes. src/scripts/broadcastScene.ts moves it.
+// They copy how the app draws them, so check a change here against its overlays.
+import dark from '../assets/brand/lapstream-logo-on-dark.svg?url'
+import light from '../assets/brand/lapstream-logo-on-light.svg?url'
+import { raceAt, TRACK_ARROWS, TRACK_PATH, TRACK_PIECES } from '../scripts/demoRace'
+
+const race = raceAt(82)
+---
+
+<div class="scene-box" data-broadcast data-theme="navy" role="img" aria-label="Example: a live race on the stream, with race progress, a track map, the closest battle and a card for each of four pilots">
+  <div class="view">
+    <div class="title widget">
+      <img class="for-dark" src={dark} alt="" width="261" height="64" /><img class="for-light" src={light} alt="" width="261" height="64" />
+      <p><b>Demo event</b><span>Final · 3 laps</span></p>
+    </div>
+    <div class="progress widget">
+      {['Start', 'L1', 'L2', 'Finish'].map((name, i) => <span class="tick" style={`left:${(i / 3) * 100}%`}>{name}</span>)}
+      {race.racers.map((r, i) => <b class:list={['marker', { under: i % 2 }]} data-marker style={`--colour:${r.colour};left:${r.along * 100}%`}>{r.code}</b>)}
+    </div>
+    <div class="status card widget">
+      <span>Race status</span><b data-status>{race.status}</b><span><i data-clock>{race.clock}</i> elapsed</span>
+    </div>
+    <svg class="map widget" viewBox="0 0 520 300">
+      <path class="edge" d={TRACK_PATH} />
+      {TRACK_PIECES.map((piece) => <path class="road" d={piece.d} stroke={piece.colour} />)}
+      <path class="centre" d={TRACK_PATH} />
+      {TRACK_ARROWS.map((a) => <path class="arrow" d="M-7 -11.5L7 0L-7 11.5L-2 0Z" transform={`translate(${a.x} ${a.y}) rotate(${a.turn})`} />)}
+      <g transform="translate(250 268)">
+        <rect class="gate" x="-4" y="-13.5" width="8" height="27" />
+        {Array.from({ length: 8 }, (_, i) => <rect class="check" x={i % 2 ? 0 : -3} y={i * 3.125 - 12.5} width="3" height="3.125" />)}
+      </g>
+      {race.racers.map((r) => (
+        <g data-dot style={`--colour:${r.colour}`} transform={`translate(${r.x} ${r.y})`}>
+          <circle r="9" />
+          <g class="tag"><rect width="42" height="22" rx="3" /><path d="M1.5 0V22" /><text x="22.5" y="16.5">{r.code}</text></g>
+        </g>
+      ))}
+    </svg>
+    <div class="battle card widget">
+      <span>Battle for P<i data-battle-place>{race.battle.place}</i></span>
+      <b><i data-battle-ahead>{race.battle.ahead}</i> <small>vs</small> <i data-battle-behind>{race.battle.behind}</i></b>
+      <p><span class="bar"><i data-battle-bar style={`transform:scaleX(${race.battle.close})`}></i></span><em data-battle-gap>{race.battle.text}</em></p>
+    </div>
+    {race.racers.map((r) => (
+      <div class="pace card widget" data-pace style={`--colour:${r.colour};--place:${r.place};--column:${r.place % 2};--row:${Math.floor(r.place / 2)}`}>
+        <p class="who"><b data-place>{r.place + 1}</b>{r.name}</p>
+        <dl>
+          <div><dt>Last lap</dt><dd data-last>{r.lastLap}</dd></div>
+          <div><dt>Best 3 lap</dt><dd>{r.bestThree}</dd></div>
+          <div><dt>To PB</dt><dd class:list={{ faster: r.faster }} data-to-best>{r.toBest}</dd></div>
+        </dl>
+      </div>
+    ))}
+  </div>
+  <svg class="keyline"><rect pathLength="1" /><circle r="8" /></svg>
+</div>
+
+<style>
+  .scene-box {
+    --ground: #070a11; --panel: #0e1525; --text: #fff; --accent: #fcb026; --positive: #34d399; --danger: #ec6469; --corner: 0px;
+    position: relative; container-type: inline-size; color: var(--text); font-family: 'Barlow Semi Condensed', sans-serif;
+  }
+  .scene-box[data-theme='green'] { --ground: #0d1613; --panel: #142620; --text: #f6f2e9; --accent: #d6bc8a; --positive: #36b371; --danger: #ff8a63; }
+  .scene-box[data-theme='light'] { --ground: #e9e6dd; --panel: #f4f2ec; --text: #182446; --accent: #913f6b; --positive: #186a3b; --danger: #a8302a; --corner: 7px; }
+
+  /* Sizes are in --u, a 960th of the scene's width, so it scales as a picture does. */
+  .view {
+    --u: calc(100cqw / 960); --dim: color-mix(in srgb, var(--text) 72%, var(--panel));
+    position: relative; height: calc(540 * var(--u)); overflow: hidden; line-height: 1.2; font-size: calc(15 * var(--u));
+    background: radial-gradient(90% 90% at 62% 40%, color-mix(in srgb, var(--panel), var(--text) 9%), var(--ground)); border-radius: var(--corner);
+  }
+  p, dl, dd { margin: 0; }
+  i, em { font-style: normal; }
+  .widget { position: absolute; }
+  .card { box-sizing: border-box; padding: calc(9 * var(--u)) calc(14 * var(--u)); background: var(--panel); border-radius: var(--corner); font-weight: 600; }
+  .card > span { color: var(--dim); font-size: calc(13 * var(--u)); }
+
+  .title { left: calc(24 * var(--u)); top: calc(24 * var(--u)); display: flex; align-items: center; gap: calc(12 * var(--u)); }
+  .title img { width: calc(132 * var(--u)); height: auto; }
+  .title p { padding-left: calc(11 * var(--u)); border-left: calc(4 * var(--u)) solid var(--positive); }
+  .title b, .title span { display: block; }
+  .title b { font-size: calc(19 * var(--u)); }
+  .title span { color: var(--dim); font-size: calc(13 * var(--u)); }
+  .for-light, [data-theme='light'] .for-dark { display: none; }
+  [data-theme='light'] .for-light { display: block; }
+
+  .progress { left: calc(356 * var(--u)); top: calc(50 * var(--u)); width: calc(390 * var(--u)); height: calc(4 * var(--u)); background: color-mix(in srgb, var(--text) 35%, var(--ground)); }
+  .tick { position: absolute; top: calc(7 * var(--u)); transform: translateX(-50%); color: var(--dim); font-size: calc(11 * var(--u)); font-weight: 600; }
+  .marker {
+    position: absolute; bottom: calc(12 * var(--u)); padding: calc(1 * var(--u)) calc(7 * var(--u)); transform: translateX(-50%);
+    background: var(--ground); border: calc(2 * var(--u)) solid var(--colour); border-radius: 99px; font-size: calc(12 * var(--u)); font-weight: 600;
+  }
+  .marker::after { content: ''; position: absolute; left: 50%; top: 100%; height: calc(11 * var(--u)); border-left: calc(2 * var(--u)) solid var(--colour); }
+  .marker.under { bottom: auto; top: calc(20 * var(--u)); }
+  .marker.under::after { top: auto; bottom: 100%; height: calc(18 * var(--u)); }
+
+  .status { right: calc(24 * var(--u)); top: calc(20 * var(--u)); width: calc(146 * var(--u)); border-left: calc(4 * var(--u)) solid var(--positive); }
+  .status b { display: block; font-size: calc(24 * var(--u)); line-height: 1.1; }
+  .status i { color: var(--positive); font-size: calc(16 * var(--u)); font-variant-numeric: tabular-nums; }
+
+  .map { left: calc(330 * var(--u)); top: calc(100 * var(--u)); width: calc(552 * var(--u)); overflow: visible; }
+  .map path { fill: none; stroke-linejoin: round; }
+  /* The track keeps its own colours in every theme, as it does in the app. */
+  .edge { stroke: #0b1120; stroke-width: 16; }
+  .road { stroke-width: 11; stroke-linecap: round; }
+  .centre { stroke: #0b1120; stroke-width: 1.2; }
+  .map .arrow { fill: #fff; stroke: #0b1120; stroke-width: 1.6; }
+  .gate { fill: #0b1120; }
+  .check { fill: #fff; }
+  .map circle { fill: var(--colour); stroke: var(--ground); stroke-width: 3.5; }
+  .tag { transform: translate(13px, -11px); }
+  .tag rect { fill: var(--panel); stroke: color-mix(in srgb, var(--text) 30%, var(--panel)); }
+  .map .tag path { stroke: var(--colour); stroke-width: 3; }
+  .map text { fill: var(--text); font-size: 15px; font-weight: 600; text-anchor: middle; }
+
+  .battle { left: calc(24 * var(--u)); top: calc(268 * var(--u)); width: calc(282 * var(--u)); border-top: calc(3 * var(--u)) solid var(--danger); }
+  .battle > span { color: var(--danger); }
+  .battle b { display: block; font-size: calc(25 * var(--u)); }
+  .battle small { color: var(--dim); font-size: calc(14 * var(--u)); }
+  .battle p { display: flex; align-items: center; gap: calc(12 * var(--u)); margin-top: calc(5 * var(--u)); }
+  .bar { flex: 1; height: calc(7 * var(--u)); background: color-mix(in srgb, var(--text) 18%, var(--panel)); }
+  .bar i { display: block; height: 100%; background: var(--danger); transform-origin: left; transition: transform 0.4s; }
+  .battle em { color: var(--danger); font-size: calc(18 * var(--u)); font-variant-numeric: tabular-nums; }
+
+  .pace {
+    --gap: calc(12 * var(--u)); left: calc(24 * var(--u)); bottom: calc(24 * var(--u)); width: calc(219 * var(--u)); padding: 0;
+    transform: translateX(calc(var(--place) * (100% + var(--gap)))); overflow: hidden;
+  }
+  .who { display: flex; align-items: center; gap: calc(12 * var(--u)); border-bottom: calc(3 * var(--u)) solid var(--colour); font-size: calc(18 * var(--u)); }
+  .who b { width: calc(32 * var(--u)); padding: calc(5 * var(--u)) 0; background: color-mix(in srgb, var(--text) 10%, var(--panel)); text-align: center; }
+  .pace dl { display: flex; justify-content: space-between; padding: calc(7 * var(--u)) calc(12 * var(--u)) calc(9 * var(--u)); }
+  .pace dt { color: var(--dim); font-size: calc(12 * var(--u)); }
+  .pace dd { font-size: calc(18 * var(--u)); font-variant-numeric: tabular-nums; }
+  .pace .faster { color: var(--positive); }
+
+  .keyline { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .keyline rect { x: 2px; y: 2px; width: calc(100% - 4px); height: calc(100% - 4px); fill: none; stroke: var(--accent); stroke-width: 4; }
+  [data-theme='light'] .keyline rect { opacity: 0; }
+  .keyline circle { display: none; fill: #ffb547; }
+
+  /* Too narrow to read as a wide picture, the same graphics stack instead. */
+  @container (max-width: 560px) {
+    .view { --u: calc(100cqw / 400); height: calc(520 * var(--u)); }
+    .title { left: calc(18 * var(--u)); top: calc(20 * var(--u)); }
+    .title img { width: calc(104 * var(--u)); }
+    .status { right: calc(18 * var(--u)); top: calc(16 * var(--u)); width: calc(112 * var(--u)); padding: calc(5 * var(--u)) calc(9 * var(--u)); }
+    .status > span:first-child { display: none; }
+    .status b { font-size: calc(20 * var(--u)); }
+    .progress { left: calc(36 * var(--u)); top: calc(110 * var(--u)); width: calc(328 * var(--u)); }
+    .map { left: calc(74 * var(--u)); top: calc(147 * var(--u)); width: calc(262 * var(--u)); }
+    .map text { font-size: 18px; }
+    .tag rect { width: 46px; }
+    .tag text { transform: translateX(2px); }
+    .battle { display: none; }
+    .pace { --gap: calc(8 * var(--u)); left: calc(18 * var(--u)); bottom: calc(100 * var(--u)); width: calc(178 * var(--u)); transform: translate(calc(var(--column) * (100% + var(--gap))), calc(var(--row) * (100% + var(--gap)))); }
+    .who { font-size: calc(17 * var(--u)); }
+    .pace dl { padding: calc(5 * var(--u)) calc(9 * var(--u)) calc(7 * var(--u)); }
+    .pace dd { font-size: calc(16 * var(--u)); }
+  }
+
+  /* While it moves with the page: the line draws the keyline, then the graphics arrive. */
+  :global(.live) .keyline rect { stroke-dasharray: 1; }
+  :global(.live) .pace { transition: transform 0.45s cubic-bezier(0.3, 0.8, 0.2, 1), opacity 0.4s; }
+  :global(.live) .widget { transition: opacity 0.45s; }
+  :global(.live) .pace.widget { transition: transform 0.45s cubic-bezier(0.3, 0.8, 0.2, 1), opacity 0.45s 0.3s; }
+  :global(.live) .battle { transition-delay: 0.2s; }
+  :global(.live) [data-broadcast]:not([data-on]) .widget { opacity: 0; }
+</style>

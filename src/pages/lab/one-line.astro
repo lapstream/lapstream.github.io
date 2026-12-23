@@ -3,6 +3,7 @@
 import '@fontsource/anton/latin-400.css'
 import '@fontsource/barlow-semi-condensed/latin-500.css'
 import '@fontsource/barlow-semi-condensed/latin-600.css'
+import BroadcastScene from '../../components/BroadcastScene.astro'
 import Base from '../../layouts/Base.astro'
 import black from '../../assets/brand/lapstream-logo-black.svg?url'
 import white from '../../assets/brand/lapstream-logo-white.svg?url'
@@ -178,8 +179,32 @@ const by = (r: number) => r * 38 + 1
           <p>A dry run plays the whole event through with made-up results, in a few seconds, and saves nothing.</p>
         </div>
       </section>
+
+      <section class="beat stream">
+        <div class="note" data-note>
+          <h2>Then put it on the stream</h2>
+          <p>Live graphics for OBS, each from a link you paste in once. They follow the race by themselves, so there's nothing to press while it runs.</p>
+        </div>
+        <div class="screen" data-screen>
+          <i class="shadow" />{sides.map((s) => <i class={`side ${s}`} />)}
+          <div class="glass"><BroadcastScene /></div>
+        </div>
+      </section>
+
+      <section class="beat stream">
+        <div class="note" data-note>
+          <h2>Make it look like your event</h2>
+          <p>Start from one of three themes, then add your own colours, logo, sponsors and background. Every graphic changes together.</p>
+        </div>
+      </section>
     </div>
   </div>
+
+  <section class="try">
+    <h2>Run your first race tonight</h2>
+    <p>The demo has twelve made-up pilots and a virtual timer, so you don't need any hardware. Lapstream is free, open source and in beta, and it runs on Windows.</p>
+    <p class="links"><a href={`${REPO}/releases`}>Download Lapstream</a><a href={`${REPO}/blob/main/guide/tutorial/index.md`}>Follow the tutorial</a></p>
+  </section>
 </Base>
 
 <script>
@@ -199,9 +224,10 @@ const by = (r: number) => r * 38 + 1
 </style>
 
 <style>
-  .track, .site {
+  .track, .site, .try {
     --amber: #ffb547;
     --raspberry: #c4246f;
+    --teal: #097082;
     --cyan: #35d0e5;
     --ink: #0e1116;
     --paper: #f2f4f7;
@@ -233,12 +259,21 @@ const by = (r: number) => r * 38 + 1
   .hero p { margin-top: 14px; max-width: 46ch; opacity: 0.78; }
 
   .note h2 { max-width: 11ch; font-size: clamp(42px, 5.4vw, 92px); line-height: 1.02; }
-  .note p { margin-top: 20px; max-width: 37ch; }
+  .note p { margin-top: 20px; max-width: 37ch; text-wrap: pretty; }
+
+  .try { padding: 16vh 5vw 18vh; background: var(--ink); }
+  .try h2 { font-size: clamp(56px, 8.3vw, 190px); line-height: 1.05; }
+  .try p { margin-top: 26px; max-width: 50ch; font-size: 21px; }
+  .try .links { display: flex; flex-wrap: wrap; gap: 14px 30px; margin-top: 34px; font-size: 21px; font-weight: 600; }
+  .try a { padding: 12px 0; color: var(--paper); text-underline-offset: 6px; }
+  .try a:first-child { padding: 12px 24px; background: var(--amber); color: var(--ink); text-decoration: none; }
+  .try a:focus-visible { outline: 3px solid var(--paper); outline-offset: 4px; }
 
   /* The still version, for reduced motion and no JavaScript. */
   .ground, .line, .scene-layer, .side, .shadow, .flag { display: none; }
   .beat { display: grid; gap: 40px; align-items: center; padding: 9vh 5vw; background: var(--raspberry); }
   .timing { background: var(--amber); color: var(--ink); }
+  .stream { background: var(--teal); }
   .laps { display: flex; flex-wrap: wrap; gap: 0 4vw; }
   .digits { font-size: min(20vw, 150px); line-height: 1.15; }
   .node { width: min(420px, 100%); }
@@ -294,6 +329,8 @@ const by = (r: number) => r * 38 + 1
   .site:has(+ .live) { position: fixed; }
   .site:has(+ .arrived) { transition: opacity 0.6s 0.4s, color 0.3s; }
   .site:has(+ .live:not(.arrived)):not(:focus-within) { opacity: 0; }
+  /* The page scrolls under the header once the moving part has ended. */
+  .site:has(+ .past-end) { background: var(--ink); }
   .site:has(+ .on-amber) { color: var(--ink); }
 
   .live .note { position: absolute; left: 5vw; top: 50%; width: min(36vw, 560px); opacity: 0; }
@@ -323,9 +360,14 @@ const by = (r: number) => r * 38 + 1
   .live .bottom { top: 100%; }
   .live .left, .live .right { top: 0; height: 100%; width: var(--t); transform-origin: left; transform: rotateY(-90deg); background: #969eae; }
   .live .left { left: 0; }
+  .live .screen { position: absolute; left: 0; top: 0; width: 960px; transform-style: preserve-3d; visibility: hidden; --t: 22px; --c: #29324a; }
+  .live .screen .side { background: #0a1020; opacity: var(--solid); }
+  .live .screen .shadow { opacity: var(--solid); background: rgb(0 24 34 / 0.5); box-shadow: 0 0 60px 30px rgb(0 24 34 / 0.5); }
+  .live .glass { transform: translateZ(var(--t)); }
   .live .right { left: 100%; }
 
   @media (max-width: 800px) {
+    .live .screen { width: 400px; }
     .site img { width: 98px; height: auto; }
     .site nav { gap: 18px; font-size: 17px; }
     .live .note, .live .timing .note, .live .whole .note { top: auto; bottom: 5vh; width: 90vw; display: block; }
