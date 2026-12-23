@@ -10,6 +10,7 @@ import black from '../../assets/brand/lapstream-logo-black.svg?url'
 import white from '../../assets/brand/lapstream-logo-white.svg?url'
 import fpvgate from '../../assets/timers/fpvgate.svg?url'
 import laprf from '../../assets/timers/laprf.svg?url'
+import rotorhazard from '../../assets/timers/rotorhazard.svg?url'
 import virtual from '../../assets/timers/virtual-laprf.svg?url'
 import logo from '../../assets/brand/lapstream-logo-on-dark.svg?raw'
 
@@ -34,9 +35,9 @@ const pilots = Object.entries(teams)
   .sort((a, b) => a.name.localeCompare(b.name))
 // What is said of each must match the status table in Lapstream's README.
 const timers = [
-  { name: 'Virtual LapRF', picture: virtual, width: 330, height: 164, text: 'Nothing to plug in. The demo pilots fly past it, and you run the race.' },
   { name: 'ImmersionRC LapRF 8-Way', picture: laprf, width: 330, height: 164, text: 'Tested indoors on version 1. Outdoors and version 2 are still to be tried.' },
   { name: 'FPVGate', picture: fpvgate, width: 256, height: 160, text: 'Tested with one drone so far. It has yet to run a full race.' },
+  { name: 'RotorHazard', picture: rotorhazard, width: 330, height: 184, text: 'Coming soon. It is planned, but not built yet.', planned: true },
 ]
 const sides = ['top', 'right', 'bottom', 'left']
 
@@ -225,13 +226,20 @@ const by = (r: number) => r * 38 + 1
     </div>
   </div>
 
-  <section class="try">
-    <h2>Run your first race tonight</h2>
-    <p>The demo has twelve made-up pilots and a virtual timer, so you don't need any hardware. Lapstream is free, open source and in beta, and it runs on Windows.</p>
-    <p class="links"><a href={`${REPO}/releases`}>Download Lapstream</a><a href={`${REPO}/blob/main/guide/tutorial/index.md`}>Follow the tutorial</a></p>
+  <section class="hardware">
+    <h2>Supported hardware</h2>
+    <p>Plug in a timer and Lapstream runs the race on it, from the start tones to the last lap. More are coming.</p>
     <ul class="timers">
-      {timers.map((t) => <li><img src={t.picture} alt="" width={t.width} height={t.height} /><h3>{t.name}</h3><p>{t.text}</p></li>)}
+      {timers.map((t) => <li class:list={{ planned: t.planned }}><img src={t.picture} alt="" width={t.width} height={t.height} /><h3>{t.name}</h3><p>{t.text}</p></li>)}
     </ul>
+    <p class="small">Lapstream isn't affiliated with ImmersionRC, FPVGate or RotorHazard.</p>
+  </section>
+
+  <section class="try">
+    <h2>Run your first race now</h2>
+    <img src={virtual} alt="" width="330" height="164" />
+    <p>No timer? The demo has a virtual one: Lapstream makes up the laps for twelve made-up pilots, and you run the race. Lapstream is free, open source and in beta, and it runs on Windows.</p>
+    <p class="links"><a href={`${REPO}/releases`}>Download Lapstream</a><a href={`${REPO}/blob/main/guide/tutorial/index.md`}>Follow the tutorial</a></p>
   </section>
 </Base>
 
@@ -252,7 +260,7 @@ const by = (r: number) => r * 38 + 1
 </style>
 
 <style>
-  .track, .site, .try {
+  .track, .site, .hardware, .try {
     --amber: #ffb547;
     --raspberry: #c4246f;
     --teal: #097082;
@@ -289,7 +297,12 @@ const by = (r: number) => r * 38 + 1
   .note h2 { max-width: 11ch; font-size: clamp(42px, 5.4vw, 92px); line-height: 1.02; }
   .note p { margin-top: 20px; max-width: 37ch; text-wrap: pretty; }
 
-  .try { padding: 16vh 5vw 18vh; background: var(--ink); }
+  .hardware, .try { padding: 16vh 5vw 0; background: var(--ink); overflow: hidden; }
+  .hardware h2 { font-size: clamp(42px, 5.4vw, 92px); line-height: 1.02; }
+  .hardware p { margin-top: 20px; max-width: 50ch; font-size: 21px; }
+  .hardware .small { margin-top: 48px; max-width: none; font-size: 16px; }
+  .try { padding-bottom: 18vh; }
+  .try > img { float: right; width: 36vw; height: auto; margin: 26px 2vw 0 4vw; }
   .try h2 { font-size: clamp(56px, 8.3vw, 190px); line-height: 1.05; }
   .try p { margin-top: 26px; max-width: 50ch; font-size: 21px; }
   .try .links { display: flex; flex-wrap: wrap; gap: 14px 30px; margin-top: 34px; font-size: 21px; font-weight: 600; }
@@ -297,12 +310,14 @@ const by = (r: number) => r * 38 + 1
   .try a:first-child { padding: 12px 24px; background: var(--amber); color: var(--ink); text-decoration: none; }
   .try a:focus-visible { outline: 3px solid var(--paper); outline-offset: 4px; }
 
-  .timers { --stand: min(15vw, 230px); display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 4vw; position: relative; margin-top: 13vh; }
+  .timers { --stand: min(13vw, 230px); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 4vw; position: relative; margin-top: 9vh; }
   .timers::before { content: ''; position: absolute; top: calc(var(--stand) - 3px); right: -5vw; left: -5vw; height: 4px; background: var(--amber); }
   .timers img { display: block; position: relative; height: var(--stand); width: auto; }
   .timers h3 { margin-top: 26px; font-size: clamp(25px, 2.1vw, 38px); line-height: 1.1; text-wrap: balance; }
-  .try .timers p { margin-top: 8px; max-width: 32ch; font-size: 19px; }
+  .planned img { opacity: 0.55; }
+  .hardware .timers p { margin-top: 8px; max-width: 32ch; font-size: 19px; text-wrap: pretty; }
   @media (max-width: 800px) {
+    .try > img { float: none; display: block; width: 250px; margin: 24px 0 0; }
     .timers { --stand: 128px; display: block; margin-top: 9vh; }
     .timers::before { display: none; }
     .timers li + li { margin-top: 44px; }
