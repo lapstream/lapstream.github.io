@@ -12,4 +12,10 @@ Two things have terms of their own:
 - **The user guide**, where this site publishes it, is under
   [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
+The pilots pictured in `src/assets/pilots/` don't exist. Their photos were generated with ChatGPT for
+Lapstream's demo, and are copies of `server/assets/demo-headshots/` in its repository.
+
+The timer drawings in `src/assets/timers/` are Lapstream's own, copied from
+`frontend/public/assets/timers/` in its repository.
+
 Fonts and packages from others keep their own licences.

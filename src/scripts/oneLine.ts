@@ -195,7 +195,7 @@ export function startOneLine(track: HTMLElement) {
       f: narrow ? Math.min((W * 0.9) / screen.w, (H * 0.53) / screen.h) : Math.min((W * 0.53) / screen.w, (H * 0.74) / screen.h),
       rx: 9 * rad, rz: (narrow ? -1.5 : -3) * rad, ox: narrow ? 0 : W * 0.205, oy: narrow ? -H * 0.14 : 0,
     }
-    stop(watch, xToU(screen.x), H, H * 3.6)
+    stop(watch, xToU(screen.x), H, H * 2.4)
     stop({ ...watch, rx: 6 * rad, rz: (narrow ? 1 : 2) * rad }, xToU(screen.x), H * 0.5, H * 1.9)
     const end = stops[THEMES]
     total = end.at + end.travel + end.dwell
@@ -463,20 +463,23 @@ export function startOneLine(track: HTMLElement) {
       note.style.transform = `translateY(calc(${lift}% + ${(1 - shown) * (end ? -30 : 30)}px))`
     })
 
+    // The line would cross the words as one of the broadcast's notes gives way to the other.
+    if (past >= THEMES) covered = 1
     // On the way to the overview every card is wanted again.
-    nodes.forEach((n, i) => { if (noted < OVERVIEW && i < noted) n.el.style.opacity = String(1 - covered) })
+    nodes.forEach((n, i) => { if (noted < OVERVIEW && i < noted) n.el.style.opacity = String(1 - clamp(covered * 3)) })
 
-    // The line draws the screen's keyline, the race runs, and then the scene changes its theme.
+    // The line draws the screen's keyline, and the race runs on while the scene changes its theme.
     const onAir = stops[SCREEN], styled = stops[THEMES]
-    const aired = clamp((scroll - onAir.at - onAir.travel * 0.96) / onAir.dwell)
-    const drawn = clamp(aired / 0.16)
+    const aired = scroll - onAir.at - onAir.travel * 0.96
+    const drawn = clamp(aired / (H * 0.58))
+    const start = H * 0.7, flag = styled.at + styled.travel + styled.dwell * 0.9 - onAir.at - onAir.travel * 0.96
     screen.el.style.visibility = past >= SCREEN ? 'visible' : 'hidden'
     screen.el.style.setProperty('--solid', String(smooth((drawn - 0.4) / 0.6)))
     if (past >= SCREEN) {
       broadcast.frame(drawn)
-      broadcast.race(mix(-3, RACE_SECONDS + 4, clamp((aired - 0.2) / 0.76)))
-      const look = clamp((scroll - styled.at - styled.travel) / styled.dwell)
-      broadcast.theme(past < THEMES || look < 0.12 ? 'navy' : look < 0.55 ? 'green' : 'light')
+      broadcast.race(mix(-3, RACE_SECONDS, clamp((aired - start) / (flag - start))))
+      const look = (scroll - styled.at) / (styled.travel + styled.dwell)
+      broadcast.theme(look < 0.12 ? 'navy' : look < 0.55 ? 'green' : 'light')
     }
 
     // The line fades out where a note's words are, and so does a card on its way past.

@@ -3,10 +3,14 @@
 import '@fontsource/anton/latin-400.css'
 import '@fontsource/barlow-semi-condensed/latin-500.css'
 import '@fontsource/barlow-semi-condensed/latin-600.css'
+import { Image } from 'astro:assets'
 import BroadcastScene from '../../components/BroadcastScene.astro'
 import Base from '../../layouts/Base.astro'
 import black from '../../assets/brand/lapstream-logo-black.svg?url'
 import white from '../../assets/brand/lapstream-logo-white.svg?url'
+import fpvgate from '../../assets/timers/fpvgate.svg?url'
+import laprf from '../../assets/timers/laprf.svg?url'
+import virtual from '../../assets/timers/virtual-laprf.svg?url'
 import logo from '../../assets/brand/lapstream-logo-on-dark.svg?raw'
 
 const REPO = 'https://github.com/lapstream/lapstream'
@@ -17,6 +21,23 @@ const heats = [
   ['Drift', 'Flux', 'Havoc', 'Glider'],
 ]
 const result = ['Havoc', 'Bandit', 'Kestrel', 'Ember', 'Isobar', 'Flux', 'Comet', 'Lumen', 'Jinx', 'Drift', 'Glider', 'Afterburn']
+// The demo's teams, in the colours the app puts behind a pilot's photo.
+const teams = {
+  '#e4572e': ['Afterburn', 'Ember', 'Isobar'],
+  '#2e86de': ['Bandit', 'Flux', 'Jinx'],
+  '#43aa8b': ['Comet', 'Glider', 'Kestrel'],
+  '#9b5de5': ['Drift', 'Havoc', 'Lumen'],
+}
+const photos = import.meta.glob<{ default: ImageMetadata }>('../../assets/pilots/*.png', { eager: true })
+const pilots = Object.entries(teams)
+  .flatMap(([colour, names]) => names.map((name) => ({ name, colour, photo: photos[`../../assets/pilots/${name.toLowerCase()}.png`].default })))
+  .sort((a, b) => a.name.localeCompare(b.name))
+// What is said of each must match the status table in Lapstream's README.
+const timers = [
+  { name: 'Virtual LapRF', picture: virtual, width: 330, height: 164, text: 'Nothing to plug in. The demo pilots fly past it, and you run the race.' },
+  { name: 'ImmersionRC LapRF 8-Way', picture: laprf, width: 330, height: 164, text: 'Tested indoors on version 1. Outdoors and version 2 are still to be tried.' },
+  { name: 'FPVGate', picture: fpvgate, width: 256, height: 160, text: 'Tested with one drone so far. It has yet to run a full race.' },
+]
 const sides = ['top', 'right', 'bottom', 'left']
 
 // MultiGP's 16-pilot double elimination, laid out as the app's bracket overlay draws it.
@@ -83,11 +104,15 @@ const by = (r: number) => r * 38 + 1
           <h2>Start with your pilots</h2>
           <p>Add someone once and they can fly in every event after that. A name is all you need; a photo, a team and a short code for the graphics can come later.</p>
         </div>
-        <div class="node entrants" data-node role="img" aria-label="Example: an event with twelve entrants">
+        <div class="node entrants" data-node role="img" aria-label="Example: twelve made-up pilots, each with a photo on their team's colour">
           <div class="face">
-            <h3>Entrants</h3>
-            <p class="sub"><span>12 pilots</span></p>
-            <ul class="names">{heats.flat().map((p) => <li>{p}</li>)}</ul>
+            <h3>Pilots</h3>
+            <p class="sub"><span>The demo's twelve</span></p>
+            <ul class="people">
+              {pilots.map((p) => (
+                <li><Image src={p.photo} alt="" width={144} height={144} densities={[1, 2]} loading="eager" fetchpriority="low" style={`background:${p.colour}`} />{p.name}</li>
+              ))}
+            </ul>
           </div>
           <i class="shadow" />{sides.map((s) => <i class={`side ${s}`} />)}
         </div>
@@ -204,6 +229,9 @@ const by = (r: number) => r * 38 + 1
     <h2>Run your first race tonight</h2>
     <p>The demo has twelve made-up pilots and a virtual timer, so you don't need any hardware. Lapstream is free, open source and in beta, and it runs on Windows.</p>
     <p class="links"><a href={`${REPO}/releases`}>Download Lapstream</a><a href={`${REPO}/blob/main/guide/tutorial/index.md`}>Follow the tutorial</a></p>
+    <ul class="timers">
+      {timers.map((t) => <li><img src={t.picture} alt="" width={t.width} height={t.height} /><h3>{t.name}</h3><p>{t.text}</p></li>)}
+    </ul>
   </section>
 </Base>
 
@@ -269,6 +297,20 @@ const by = (r: number) => r * 38 + 1
   .try a:first-child { padding: 12px 24px; background: var(--amber); color: var(--ink); text-decoration: none; }
   .try a:focus-visible { outline: 3px solid var(--paper); outline-offset: 4px; }
 
+  .timers { --stand: min(15vw, 230px); display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 4vw; position: relative; margin-top: 13vh; }
+  .timers::before { content: ''; position: absolute; top: calc(var(--stand) - 3px); right: -5vw; left: -5vw; height: 4px; background: var(--amber); }
+  .timers img { display: block; position: relative; height: var(--stand); width: auto; }
+  .timers h3 { margin-top: 26px; font-size: clamp(25px, 2.1vw, 38px); line-height: 1.1; text-wrap: balance; }
+  .try .timers p { margin-top: 8px; max-width: 32ch; font-size: 19px; }
+  @media (max-width: 800px) {
+    .timers { --stand: 128px; display: block; margin-top: 9vh; }
+    .timers::before { display: none; }
+    .timers li + li { margin-top: 44px; }
+    .timers h3 { position: relative; margin-top: 0; padding-top: 18px; font-size: 27px; }
+    .timers h3::before { content: ''; position: absolute; top: 0; right: -5vw; left: -5vw; height: 4px; background: var(--amber); }
+    .timers img { margin-bottom: -3px; z-index: 1; }
+  }
+
   /* The still version, for reduced motion and no JavaScript. */
   .ground, .line, .scene-layer, .side, .shadow, .flag { display: none; }
   .beat { display: grid; gap: 40px; align-items: center; padding: 9vh 5vw; background: var(--raspberry); }
@@ -288,7 +330,8 @@ const by = (r: number) => r * 38 + 1
   .node h3 { padding-top: 16px; font-size: 32px; line-height: 1.15; }
   .node p { display: flex; justify-content: space-between; color: #525a68; }
   .sub { font-size: 17px; }
-  .names { columns: 2; margin-top: 14px; border-top: 1px solid #cdd3dd; padding-top: 12px; font-weight: 600; line-height: 1.75; }
+  .people { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 10px; margin-top: 14px; border-top: 1px solid #cdd3dd; padding-top: 16px; font-size: 17px; font-weight: 600; line-height: 1.3; text-align: center; }
+  .people img { display: block; width: 100%; height: auto; margin-bottom: 4px; border-radius: 50%; }
   .rows { margin-top: 14px; }
   .rows li { display: flex; justify-content: space-between; padding: 10px 0; border-top: 1px solid #cdd3dd; font-weight: 600; }
   .rows .dim { color: #5d6573; font-weight: 500; }
@@ -350,6 +393,7 @@ const by = (r: number) => r * 38 + 1
     font: 600 20px/1.35 'Barlow Semi Condensed', sans-serif; white-space: nowrap; transform-origin: 50% 100%;
   }
   .live .node { position: absolute; left: 0; top: 0; width: 340px; transform-style: preserve-3d; opacity: 0; --t: 22px; }
+  .live .entrants { width: 410px; }
   .live .bracket { width: 470px; }
   .live .qualifying { width: 370px; }
   .live .face { transform: translateZ(var(--t)); }
