@@ -8,14 +8,14 @@ export const page = {
 
 export const hero = {
   heading: 'Timing, formats and broadcast graphics for drone-racing events',
-  text: 'Run the race, run the format, and put it all on the stream, from one laptop at the side of the track.',
+  text: 'From the first start tone to the final result, run your whole event from one laptop at the side of the track.',
   play: 'Play the animation',
 }
 
 export const notes = {
   timing: {
-    heading: 'Every pass, on the record',
-    text: "Lapstream times the race itself and draws each pilot's signal as they fly. If a lap looks wrong, put it right: the timer's own data never changes.",
+    heading: 'It starts with a lap',
+    text: 'A drone crosses the line and its lap time appears. If the timer misses one, Lapstream points it out, and you can put it right in a few clicks.',
     link: { text: 'How to put a lap right', href: guide('race-day/fixing-laps') },
   },
   pilots: {
@@ -25,22 +25,23 @@ export const notes = {
   },
   draw: {
     heading: 'Draw your own format',
-    text: 'Most race software gives you a list to pick from. Here you wire it up: this card shares twelve pilots into three heats, and each wire says where they go next.',
+    text: 'Most race software gives you a list to pick from. Here you can start with a ready-made format or build your own: add qualifying, brackets and finals, then wire them together to suit your event.',
     link: { text: 'How a format works', href: guide('explanation/how-a-format-works') },
   },
   qualifying: {
     heading: 'Qualify on your terms',
-    text: 'Rank pilots on their best laps in a row, the average of their fastest, or the race result. The standings move as each race is flown.',
+    text: 'Rank pilots on their best laps in a row, the average of their fastest, or the race result. The standings update after every race, so everyone knows where they stand.',
     link: { text: 'Every format setting', href: guide('reference/format') },
   },
   bracket: {
     heading: 'Brackets by the rule book',
-    text: 'The FAI and MultiGP double-elimination brackets are built in, transcribed from their own rules. Seed one from qualifying and it fills itself in.',
+    text: 'The FAI and MultiGP double-elimination brackets are built in, transcribed from their own rules. Qualifying sets the starting order, then pilots move on to their next race automatically.',
     link: { text: 'Choosing a format', href: guide('event/choosing-a-format') },
   },
   result: {
-    heading: 'Everyone gets a place',
-    text: 'The result adds itself up, from the winner to whoever went out first. Give pilots time to query it, then lock it so nothing changes by accident.',
+    heading: 'And the winner is…',
+    // Whoever is top of the card beside it.
+    text: 'Havoc, this time. Lapstream works out the final places from first to last, with no spreadsheet. Give pilots time to check them, then lock the results.',
     link: { text: 'Running a race, start to finish', href: guide('race-day/running-a-race') },
   },
   overview: {
@@ -50,12 +51,12 @@ export const notes = {
   },
   stream: {
     heading: 'Then put it on the stream',
-    text: "Live graphics for OBS, each from a link you paste in once. They follow the race by themselves, so there's nothing to press while it runs.",
+    text: "There's a graphic for every moment: a timing tower for the race, a recap when it ends, a line-up for the next heat and a bracket for the finals. Add each one to OBS with a link.",
     link: { text: 'What each graphic shows', href: guide('broadcast/overlays') },
   },
   look: {
     heading: 'Make it look like your event',
-    text: 'Start from one of three themes, then add your own colours, logo, sponsors and background. Every graphic changes together.',
+    text: 'Start from one of three themes, then add your own colours, logo, sponsors and background. Want to go further? Restyle it with your own CSS.',
     link: { text: "Choosing the graphics' look", href: guide('broadcast/overlay-theme') },
   },
 }
@@ -64,18 +65,23 @@ export const hardware = {
   heading: 'Supported hardware',
   text: 'Plug in a timer and Lapstream runs the race on it, from the start tones to the last lap. More are coming.',
   link: { text: 'Using another timing system instead', href: guide('timer/other-system') },
-  // What is said of each must match the status table in Lapstream's README.
+  tested: {
+    text: 'Lapstream is in beta, so try your timer at a practice day first.',
+    link: { text: 'How far each timer has been tested', href: `${guide('timer/index')}#choose-a-timer` },
+  },
+  // These are about the timers themselves. The LapRF's record at major competitions is the maintainer's
+  // own experience of working at them. What Lapstream supports must match its README's status table.
   laprf: {
     name: 'ImmersionRC LapRF 8-Way',
-    text: 'Tested indoors on version 1. Outdoors and version 2 are still to be tried.',
+    text: 'The gold standard in drone-race timing: robust hardware, tried and tested at major competitions.',
     link: { text: 'Setting up a LapRF', href: guide('timer/laprf') },
   },
   fpvgate: {
     name: 'FPVGate',
-    text: 'Tested with one drone so far. It has yet to run a full race.',
+    text: 'An open-source timer you build yourself from two small boards. It times up to eight pilots, over USB, network cable or Wi-Fi.',
     link: { text: 'Setting up an FPVGate', href: guide('timer/fpvgate') },
   },
-  rotorhazard: { name: 'RotorHazard', text: 'Coming soon. It is planned, but not built yet.', link: undefined },
+  rotorhazard: { name: 'RotorHazard', text: 'Coming soon. Another open-source timer you can build yourself.', link: undefined },
 }
 
 export const firstRace = {

@@ -1,5 +1,6 @@
 import { broadcastScene } from './broadcastScene'
 import { RACE_SECONDS } from './demoRace'
+import { DRY_RUN_SECONDS, dryRun } from './dryRun'
 
 // The home page's engine. One line runs through one flat world, x along it and y down: in from
 // the right, round the logo, over the laps, on as the wires between the format's cards, and into the
@@ -72,10 +73,11 @@ export function startOneLine(track: HTMLElement) {
   }))
   const flags = $$('[data-flag]').map((el) => ({ el, landed: 0, speed: 0 }))
   const nodes = $$('[data-node]').map((el, i) => ({
-    el, x: 0, y: NODE_Y[i], w: 0, h: 0, ports: [] as number[], landed: 0, speed: 0,
+    el, x: 0, y: NODE_Y[i], w: 0, h: 0, ports: [] as number[], landed: 0, speed: 0, raised: { landed: 0, speed: 0 }, dim: 0,
   }))
   const screen = { el: $('[data-screen]'), x: 0, w: 0, h: 0 }
   const broadcast = broadcastScene($('[data-broadcast]'))
+  const dry = dryRun(track)
   // The stop each note belongs to: the first is the laps', and the finishing pass has none.
   const NOTE_STOPS = [-1, 0, 1, 2, 3, 4, 5, 7, 8]
   const OVERVIEW = 5, FINISH = 6, SCREEN = 7, THEMES = 8
@@ -92,7 +94,7 @@ export function startOneLine(track: HTMLElement) {
   let route: Point[] = []
   let rest: Camera, stops: Stop[] = [], finish = 0
   let lapScroll = 0, travel = 0, total = 0, uLaps = 0
-  let scroll = 0, intro = 0, last = 0, running = false
+  let scroll = 0, intro = 0, dryTime = 0, last = 0, running = false
 
   const peak = (d: number, h = peakH, w = peakW) =>
     h * (0.9 * Math.exp(-((d / w) ** 2)) + 0.1 * Math.exp(-((d / (w * 3)) ** 2)))
@@ -180,8 +182,8 @@ export function startOneLine(track: HTMLElement) {
     })
     const lastNode = nodes[nodes.length - 1], span = lastNode.x + lastNode.w - nodes[0].x
     stop({
-      cx: nodes[0].x + span / 2, cy: 0, f: narrow ? (H * 0.55) / span : (W * 0.84) / span,
-      rx: (narrow ? 14 : 30) * rad, rz: (narrow ? -68 : -9) * rad, ox: 0, oy: narrow ? -H * 0.14 : -H * 0.07,
+      cx: nodes[0].x + span / 2, cy: 0, f: narrow ? (H * 0.52) / span : (W * 0.84) / span,
+      rx: (narrow ? 14 : 30) * rad, rz: (narrow ? -68 : -9) * rad, ox: 0, oy: narrow ? -H * 0.155 : -H * 0.07,
     }, xToU(lastNode.x + lastNode.w))
 
     finish = lastNode.x + lastNode.w + Math.max(W * 1.1, 760)
@@ -445,11 +447,28 @@ export function startOneLine(track: HTMLElement) {
       f.el.style.opacity = String(clamp(f.landed * 3) * flat)
       f.el.style.transform = `translate(${at}px, ${-peakH - 12 - (1 - f.landed) * 40}px) translate(-50%, -100%)`
     })
-    nodes.forEach((n) => {
+
+    // The cards empty as the view draws back from them. Once it has settled, the dry run plays by itself.
+    const back = (scroll - stops[OVERVIEW].at) / stops[OVERVIEW].travel
+    if (back < 0.95) dryTime = 0
+    else dryTime = past >= SCREEN ? DRY_RUN_SECONDS : Math.min(DRY_RUN_SECONDS, dryTime + dt)
+    const playing = dryTime > 0 && dryTime < DRY_RUN_SECONDS
+    if (playing) moving = true
+    dry.show(back < 0.3 ? undefined : dryTime)
+
+    const anyTurn = nodes.some((_, i) => dry.hasTurn(dryTime, i))
+    nodes.forEach((n, i) => {
       if (spring(n, headAt.x > n.x - 80 ? 1 : 0, dt)) moving = true
+      const turn = playing && dry.hasTurn(dryTime, i)
+      if (spring(n.raised, turn ? 1 : 0, dt)) moving = true
+      const dim = anyTurn && playing && !turn ? 0.5 : 0
+      n.dim = Math.abs(dim - n.dim) < 0.005 ? dim : mix(dim, n.dim, Math.exp(-dt * 9))
+      if (n.dim !== dim) moving = true
+      n.el.style.setProperty('--dim', String(n.dim))
+      n.el.style.setProperty('--raised', `${n.raised.landed * 150}px`)
       const up = 1 - n.landed
       n.el.style.opacity = String(clamp(n.landed * 2.5))
-      n.el.style.transform = `translate3d(${n.x}px, ${n.y - n.h / 2}px, ${up * 260}px) rotateX(${up * 30}deg) rotateY(${up * -18}deg)`
+      n.el.style.transform = `translate3d(${n.x}px, ${n.y - n.h / 2}px, ${up * 260 + n.raised.landed * 150}px) rotateX(${up * 30}deg) rotateY(${up * -18}deg) scale(${1 + n.raised.landed * (narrow ? 0.35 : 0.2)})`
     })
     let covered = 0, noted = -1
     notes.forEach((note, i) => {
@@ -507,6 +526,18 @@ export function startOneLine(track: HTMLElement) {
       const joining = smooth((tip.x + u - uTip - screen.x + 420) / 400)
       return rgba(blend(blend(blend(CYAN, INK, turned[0]), PAPER, turned[1]), AMBER, joining))
     }
+    if (playing) dry.rings(dryTime).forEach(({ card, win, age }) => {
+      const n = nodes[card], radius = n.w * 0.45 + age * (win ? 1500 : 520)
+      l.beginPath()
+      for (let i = 0; i <= 72; i++) {
+        const turn = (i / 72) * Math.PI * 2
+        const p = project({ x: n.x + n.w / 2 + Math.cos(turn) * radius, y: n.y + Math.sin(turn) * radius }, 0, camera)
+        l.lineTo(p.x, p.y)
+      }
+      l.strokeStyle = rgba(win ? AMBER : PAPER, (win ? 1 : 0.75) * (1 - age))
+      l.lineWidth = win ? 6 : 2.5
+      l.stroke()
+    })
     const main = (from: number, to: number) => strokeLine(from, to, pointAt, z, camera, width, colour)
     const uLoop = mark[40].u
     let end = main(tail, Math.min(head, uLoop))

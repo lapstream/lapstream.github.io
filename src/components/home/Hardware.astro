@@ -14,6 +14,7 @@ const timers = [
 <section>
   <h2>{t.heading}</h2>
   <p>{t.text} <a href={t.link.href}>{t.link.text}</a></p>
+  <p>{t.tested.text} <a href={t.tested.link.href}>{t.tested.link.text}</a></p>
   <ul>
     {timers.map((timer) => (
       <li class:list={{ planned: 'planned' in timer }}>
