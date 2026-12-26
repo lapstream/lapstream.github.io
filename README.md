@@ -15,6 +15,8 @@ npm run preview  # serves dist/
 ```
 
 [AGENTS.md](AGENTS.md) has the rules for changing the site, and [NOTICE.md](NOTICE.md) the copyright.
+Open work on the site is in the app's
+[TODO.md](https://github.com/lapstream/lapstream/blob/master/TODO.md), with the rest of Lapstream's.
 
 ## The user guide
 
