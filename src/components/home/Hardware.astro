@@ -3,6 +3,7 @@ import fpvgate from '../../assets/timers/fpvgate.svg?url'
 import laprf from '../../assets/timers/laprf.svg?url'
 import rotorhazard from '../../assets/timers/rotorhazard.svg?url'
 import { hardware as t } from '../../data/homeText'
+import NoteMark from './NoteMark.astro'
 
 const timers = [
   { ...t.laprf, picture: laprf, width: 330, height: 164 },
@@ -13,8 +14,7 @@ const timers = [
 
 <section>
   <h2>{t.heading}</h2>
-  <p>{t.text} <a href={t.link.href}>{t.link.text}</a></p>
-  <p><a href={t.tested.href}>{t.tested.text}</a></p>
+  <p>{t.text}<NoteMark /> <a href={t.link.href}>{t.link.text}</a></p>
   <ul>
     {timers.map((timer) => (
       <li>

@@ -1,0 +1,12 @@
+---
+import { smallPrint as t } from '../../data/homeText'
+---
+
+<aside id="notes" aria-label="Notes">
+  <p>* {t.text} <a href={t.link.href}>{t.link.text}</a></p>
+</aside>
+
+<style>
+  aside { padding: 0 5vw 40px; font-size: 17px; }
+  p { max-width: 76ch; color: #b9c0cc; }
+</style>

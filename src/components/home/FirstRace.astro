@@ -1,12 +1,13 @@
 ---
 import virtual from '../../assets/timers/virtual-laprf.svg?url'
 import { firstRace as t } from '../../data/homeText'
+import NoteMark from './NoteMark.astro'
 ---
 
 <section>
   <h2>{t.heading}</h2>
   <img src={virtual} alt="" width="330" height="164" />
-  <p>{t.text}</p>
+  <p>{t.text}<NoteMark /></p>
   <p class="links"><a class="download" href={t.download.href}>{t.download.text}</a><a href={t.tutorial.href}>{t.tutorial.text}</a></p>
 </section>
 
@@ -16,8 +17,8 @@ import { firstRace as t } from '../../data/homeText'
   img { float: right; width: 36vw; height: auto; margin: 26px 2vw 0 4vw; }
   p { margin-top: 26px; max-width: 50ch; font-size: 21px; }
   .links { display: flex; flex-wrap: wrap; gap: 14px 30px; margin-top: 34px; font-weight: 600; }
-  a { padding: 12px 0; }
-  .download { padding: 12px 24px; background: var(--amber); color: var(--ink); text-decoration: none; }
+  .links a { padding: 12px 0; }
+  .links .download { padding: 12px 24px; background: var(--amber); color: var(--ink); text-decoration: none; }
   .download:hover { text-decoration: underline; }
   .download:focus-visible { outline-color: var(--paper); }
   @media (max-width: 800px) { img { float: none; display: block; width: 250px; margin: 24px 0 0; } }

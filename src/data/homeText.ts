@@ -65,7 +65,6 @@ export const hardware = {
   heading: 'Supported hardware',
   text: 'Plug in a timer and Lapstream runs the race on it, from the start tones to the last lap. NaeTime is supported too.',
   link: { text: 'Using another timing system instead', href: guide('timer/other-system') },
-  tested: { text: 'How far each timer has been tested', href: `${guide('timer/index')}#choose-a-timer` },
   // These are about the timers themselves. The LapRF's record at major competitions is the maintainer's
   // own experience of working at them. What Lapstream supports must match its README's status table.
   laprf: {
@@ -87,7 +86,13 @@ export const hardware = {
 
 export const firstRace = {
   heading: 'Run your first race now',
-  text: 'No timer? The demo has a virtual one: Lapstream makes up the laps for twelve made-up pilots, and you run the race. Lapstream is free, open source and in beta, and it runs on Windows.',
+  text: 'No timer? The demo has a virtual one: Lapstream makes up the laps for twelve made-up pilots, and you run the race. Lapstream is free and open source, and it runs on Windows.',
   download: { text: 'Download Lapstream', href: DOWNLOAD },
   tutorial: { text: 'Follow the tutorial', href: guide('tutorial/index') },
+}
+
+// What the asterisks above refer to, at the foot of the page.
+export const smallPrint = {
+  text: "Lapstream is in beta, so try it at a practice day before you use it at an event. The LapRF has been tested indoors, and the FPVGate with one drone. RotorHazard and NaeTime haven't timed a real drone yet.",
+  link: { text: 'How far each timer has been tested', href: `${guide('timer/index')}#choose-a-timer` },
 }
