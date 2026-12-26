@@ -1,5 +1,5 @@
 // The release of Lapstream whose user guide the site publishes. To publish a newer one, change both.
-export const RELEASE = { tag: 'v0.3.0', commit: '2886363192e0927e742147f08ee1fdc3816a8214' }
+export const RELEASE = { tag: 'v0.4.0', commit: 'e5e90b37c7a69d950e433e1b0f770bdc4f36a912' }
 
 // The guide's menu, in the order of its own (`guide/.vitepress/config.mjs` in the Lapstream
 // repository). Each page has a description for search engines and the guide's front page.
@@ -22,11 +22,13 @@ export const menu = [
   {
     label: 'Set up your timer',
     pages: {
-      'timer/index': 'The ways Lapstream can get lap times, from a LapRF or an FPVGate to other timing software, and how to choose between them.',
+      'timer/index': 'The ways Lapstream can get lap times, from a LapRF, RotorHazard, FPVGate or NaeTime timer to other timing software, and how to choose between them.',
       'timer/laprf': 'Take an ImmersionRC LapRF 8-Way from its box to sending Lapstream its passes, with checks to make if nothing arrives.',
+      'timer/rotorhazard': 'Use a RotorHazard timer with Lapstream: which versions work, how to install the plugin, connecting it, and what to check if nothing arrives.',
       'timer/fpvgate': 'Connect an open-source FPVGate timer to Lapstream: what you need, the ways to connect it, and what to check if nothing arrives.',
+      'timer/naetime': 'Connect a NaeTime timer to Lapstream: the firmware it needs, how to connect it, automatic or manual levels, and what to check if nothing arrives.',
       'timer/other-system': 'Keep running races in your own timing software, and use its results for your format, standings and stream graphics.',
-      'timer/levels': 'Set the levels on a LapRF or an FPVGate so that real laps are counted and laps nobody flew are not.',
+      'timer/levels': 'Set the levels on a LapRF, RotorHazard, FPVGate or NaeTime timer so that real laps are counted and laps nobody flew are not.',
     },
   },
   {

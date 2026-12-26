@@ -63,12 +63,9 @@ export const notes = {
 
 export const hardware = {
   heading: 'Supported hardware',
-  text: 'Plug in a timer and Lapstream runs the race on it, from the start tones to the last lap. More are coming.',
+  text: 'Plug in a timer and Lapstream runs the race on it, from the start tones to the last lap. NaeTime is supported too.',
   link: { text: 'Using another timing system instead', href: guide('timer/other-system') },
-  tested: {
-    text: 'Lapstream is in beta, so try your timer at a practice day first.',
-    link: { text: 'How far each timer has been tested', href: `${guide('timer/index')}#choose-a-timer` },
-  },
+  tested: { text: 'How far each timer has been tested', href: `${guide('timer/index')}#choose-a-timer` },
   // These are about the timers themselves. The LapRF's record at major competitions is the maintainer's
   // own experience of working at them. What Lapstream supports must match its README's status table.
   laprf: {
@@ -76,12 +73,16 @@ export const hardware = {
     text: 'The gold standard in drone-race timing: robust hardware, tried and tested at major competitions.',
     link: { text: 'Setting up a LapRF', href: guide('timer/laprf') },
   },
+  rotorhazard: {
+    name: 'RotorHazard',
+    text: 'An open-source timer you can build yourself, with a receiver for each pilot. Lapstream connects to it through a free plugin.',
+    link: { text: 'Setting up a RotorHazard timer', href: guide('timer/rotorhazard') },
+  },
   fpvgate: {
     name: 'FPVGate',
     text: 'An open-source timer you build yourself from two small boards. It times up to eight pilots, over USB, network cable or Wi-Fi.',
     link: { text: 'Setting up an FPVGate', href: guide('timer/fpvgate') },
   },
-  rotorhazard: { name: 'RotorHazard', text: 'Coming soon. Another open-source timer you can build yourself.', link: undefined },
 }
 
 export const firstRace = {

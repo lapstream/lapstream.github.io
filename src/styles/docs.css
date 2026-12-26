@@ -34,6 +34,8 @@ h1#_top, .sl-markdown-content h2 { font-family: Anton, Impact, sans-serif; font-
 h1#_top { font-size: clamp(2.375rem, 5vw, 3.75rem); }
 .sl-markdown-content strong { font-weight: 600; color: var(--paper); }
 .sl-markdown-content img { border: 1px solid var(--sl-color-gray-5); }
+/* Narrower than Starlight's, so the six columns comparing the timers fit. */
+.sl-markdown-content :is(th, td) { padding-inline: 0.75rem; }
 .starlight-aside__icon { display: none; }
 .starlight-aside--note, .starlight-aside--tip { --sl-color-asides-border: #1497ae; --sl-color-asides-text-accent: #9be0ec; background: #0a2c34; }
 .starlight-aside--caution, .starlight-aside--danger { --sl-color-asides-border: #e8488f; --sl-color-asides-text-accent: #ffb3d1; background: #3b1026; }
@@ -49,7 +51,7 @@ h1#_top { font-size: clamp(2.375rem, 5vw, 3.75rem); }
   .page .main-frame > footer { padding-inline-start: calc(var(--sl-content-pad-x) + max(0px, (100% - var(--sl-sidebar-width) - var(--sl-content-width)) / 2 - 2 * var(--sl-content-pad-x))); }
 }
 
-/* Tight enough that no table in the guide has to scroll sideways on a phone. */
+/* Tight enough that only the table comparing the timers has to scroll sideways on a phone. */
 @media (max-width: 49.99em) {
   .sl-markdown-content :is(th, td) { padding: 0.5rem 0.3rem; font-size: 1rem; line-height: 1.4; hyphens: auto; }
 }
