@@ -10,6 +10,7 @@ import { DRY_RUN_SECONDS, dryRun } from './dryRun'
 
 const PERSPECTIVE = 1400
 const THICKNESS = 22
+const RAISED = 150 // How far a card lifts for its turn in the dry run.
 const INK = [14, 17, 22]
 const PAPER = [242, 244, 247]
 const AMBER = [255, 181, 71]
@@ -31,6 +32,8 @@ const GAP = 230
 // When the drone first passes, and the race's lap times: they set the time marks.
 const FIRST_PASS = 4.2
 const INTRO_SECONDS = 4
+// How much of the overview's scrolling plays the dry run. The rest holds on the winner.
+const DRY_RUN_SCROLL = 0.75
 
 type Colour = number[]
 type Point = { x: number; y: number }
@@ -164,6 +167,24 @@ export function startOneLine(track: HTMLElement) {
       entry.el.style.transform = `translate(${passes[i] + lap / 2 - digit * 1.125}px, ${-digit * 0.924 - thin}px)`
     })
 
+    // Shrinks and moves a camera so these cards stay clear of the words under them, which wrap to
+    // more lines on some phones than others. Stops above where `mask` starts to fade the cards.
+    const fitAbove = (words: number[], camera: Camera, corners: (Point & { z: number })[]) => {
+      if (!narrow) return camera
+      const top = H * 0.1, bottom = Math.min(H * 0.61, ...words.map((i) => notes[i].offsetTop - Math.max(32, H * 0.055)))
+      const fitted = { ...camera }
+      // Perspective makes the size on screen not quite proportional to `f`, so it takes a few goes.
+      for (let i = 0; i < 5; i++) {
+        const ys = corners.map((p) => project(p, p.z, fitted).y)
+        const low = Math.min(...ys), high = Math.max(...ys)
+        fitted.f *= Math.min(1, (bottom - top) / (high - low))
+        fitted.oy += (top + bottom - low - high) / 2
+      }
+      return fitted
+    }
+    const cornersOf = (x: number, y: number, w: number, h: number, z = THICKNESS, scale = 1) =>
+      [-1, 1].flatMap((i) => [-1, 1].map((j) => ({ x: x + w / 2 + (i * w * scale) / 2, y: y + (j * h * scale) / 2, z })))
+
     const rad = Math.PI / 180
     travel = H * 0.85
     stops = []
@@ -175,16 +196,17 @@ export function startOneLine(track: HTMLElement) {
     lapScroll = (uLaps - uRest) / 1.7
     nodes.forEach((n, i) => {
       const f = narrow ? Math.min((W * 0.74) / n.w, (H * 0.44) / n.h) : Math.min((W * 0.4) / n.w, (H * 0.72) / n.h)
-      stop({
+      stop(fitAbove([i + 1], {
         cx: n.x + n.w / 2, cy: n.y, f, rx: (narrow ? 26 : 30) * rad, rz: (narrow ? -9 : -13) * rad,
         ox: narrow ? 0 : W * 0.2, oy: narrow ? -H * 0.17 : 0,
-      }, xToU(n.x + n.w + (i === nodes.length - 1 ? 0 : 60)))
+      }, cornersOf(n.x, n.y, n.w, n.h)), xToU(n.x + n.w + (i === nodes.length - 1 ? 0 : 60)))
     })
     const lastNode = nodes[nodes.length - 1], span = lastNode.x + lastNode.w - nodes[0].x
-    stop({
+    // Room for each card as it's raised for its turn, and enough scrolling to watch the whole run.
+    stop(fitAbove([NOTE_STOPS.indexOf(OVERVIEW)], {
       cx: nodes[0].x + span / 2, cy: 0, f: narrow ? (H * 0.52) / span : (W * 0.84) / span,
       rx: (narrow ? 14 : 30) * rad, rz: (narrow ? -68 : -9) * rad, ox: 0, oy: narrow ? -H * 0.155 : -H * 0.07,
-    }, xToU(lastNode.x + lastNode.w))
+    }, nodes.flatMap((n) => cornersOf(n.x, n.y, n.w, n.h, THICKNESS + RAISED, 1 + raisedScale()))), xToU(lastNode.x + lastNode.w), travel, H * 2.6)
 
     finish = lastNode.x + lastNode.w + Math.max(W * 1.1, 760)
     stop(follow(finish + W * 0.35), xToU(finish + W * 0.35), H * 0.7, 0)
@@ -194,11 +216,11 @@ export function startOneLine(track: HTMLElement) {
     screen.w = screen.el.offsetWidth
     screen.h = screen.el.offsetHeight
     screen.el.style.transform = `translate(${screen.x}px, -2px)`
-    const watch = {
+    const watch = fitAbove([NOTE_STOPS.indexOf(SCREEN), NOTE_STOPS.indexOf(THEMES)], {
       cx: screen.x + screen.w / 2, cy: screen.h / 2,
       f: narrow ? Math.min((W * 0.9) / screen.w, (H * 0.53) / screen.h) : Math.min((W * 0.53) / screen.w, (H * 0.74) / screen.h),
       rx: 9 * rad, rz: (narrow ? -1.5 : -3) * rad, ox: narrow ? 0 : W * 0.205, oy: narrow ? -H * 0.14 : 0,
-    }
+    }, cornersOf(screen.x, screen.h / 2, screen.w, screen.h))
     stop(watch, xToU(screen.x), H * 0.65, H * 2.4)
     stop({ ...watch, rx: 6 * rad, rz: (narrow ? 1 : 2) * rad }, xToU(screen.x), H * 0.5, H * 1.9)
     const end = stops[THEMES]
@@ -209,6 +231,8 @@ export function startOneLine(track: HTMLElement) {
     ;[ground, line].forEach((c) => { c.width = W * dpr; c.height = FULL * dpr })
     ;[g, l].forEach((c) => c.setTransform(dpr, 0, 0, dpr, 0, 0))
   }
+
+  const raisedScale = () => (narrow ? 0.35 : 0.2)
 
   const follow = (x: number, lead = narrow ? 0.44 : 0.38): Camera => ({ cx: x - W * lead, cy: H * -0.12, f: 1, rx: 0, rz: 0, ox: 0, oy: 0 })
 
@@ -448,10 +472,13 @@ export function startOneLine(track: HTMLElement) {
       f.el.style.transform = `translate(${at}px, ${-peakH - 12 - (1 - f.landed) * 40}px) translate(-50%, -100%)`
     })
 
-    // The cards empty as the view draws back from them. Once it has settled, the dry run plays by itself.
-    const back = (scroll - stops[OVERVIEW].at) / stops[OVERVIEW].travel
+    // The cards empty as the view draws back from them. Once it has settled, the dry run plays by
+    // itself, and scrolling hurries it on, so nobody scrolls past before the winner.
+    const overview = stops[OVERVIEW]
+    const back = (scroll - overview.at) / overview.travel
+    const hurried = clamp((scroll - overview.at - overview.travel) / (overview.dwell * DRY_RUN_SCROLL)) * DRY_RUN_SECONDS
     if (back < 0.95) dryTime = 0
-    else dryTime = past >= SCREEN ? DRY_RUN_SECONDS : Math.min(DRY_RUN_SECONDS, dryTime + dt)
+    else dryTime = Math.min(DRY_RUN_SECONDS, Math.max(dryTime + dt, hurried))
     const playing = dryTime > 0 && dryTime < DRY_RUN_SECONDS
     if (playing) moving = true
     dry.show(back < 0.3 ? undefined : dryTime)
@@ -465,10 +492,10 @@ export function startOneLine(track: HTMLElement) {
       n.dim = Math.abs(dim - n.dim) < 0.005 ? dim : mix(dim, n.dim, Math.exp(-dt * 9))
       if (n.dim !== dim) moving = true
       n.el.style.setProperty('--dim', String(n.dim))
-      n.el.style.setProperty('--raised', `${n.raised.landed * 150}px`)
+      n.el.style.setProperty('--raised', `${n.raised.landed * RAISED}px`)
       const up = 1 - n.landed
       n.el.style.opacity = String(clamp(n.landed * 2.5))
-      n.el.style.transform = `translate3d(${n.x}px, ${n.y - n.h / 2}px, ${up * 260 + n.raised.landed * 150}px) rotateX(${up * 30}deg) rotateY(${up * -18}deg) scale(${1 + n.raised.landed * (narrow ? 0.35 : 0.2)})`
+      n.el.style.transform = `translate3d(${n.x}px, ${n.y - n.h / 2}px, ${up * 260 + n.raised.landed * RAISED}px) rotateX(${up * 30}deg) rotateY(${up * -18}deg) scale(${1 + n.raised.landed * raisedScale()})`
     })
     let covered = 0, noted = -1
     notes.forEach((note, i) => {
