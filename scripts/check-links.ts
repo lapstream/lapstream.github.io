@@ -11,6 +11,8 @@ const broken: string[] = []
 let count = 0
 for (const [page, text] of html) {
   for (const [, href] of text.matchAll(/<a\s[^>]*?href="([^"]*)"/g)) {
+    // What is after the # there is a whole track, not an anchor.
+    if (href.startsWith('/track/#')) continue
     const { origin, pathname, hash } = new URL(href.replaceAll('&amp;', '&'), SITE + page)
     if (origin !== SITE) continue
     count++

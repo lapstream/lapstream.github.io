@@ -19,7 +19,7 @@ export const notes = {
     link: { text: 'How to put a lap right', href: guide('race-day/fixing-laps') },
   },
   pilots: {
-    heading: 'Start with your pilots',
+    heading: "Who's flying?",
     text: 'Add someone once and they can fly in every event after that. A name is all you need; a photo, a team and a short code for the graphics can come later.',
     link: { text: 'Adding pilots and teams', href: guide('event/pilots-and-teams') },
   },
@@ -61,6 +61,23 @@ export const notes = {
   },
 }
 
+// The course by day and by night. Each `picture` is what it shows, for someone who can't see it.
+export const track = {
+  day: {
+    heading: 'Learn the track before you fly it',
+    text: 'Draw the course with its gates and flags, then share it as a link or a printed code. Pilots open it on their phones and fly a lap in 3D, with no app and no account.',
+    link: { text: 'Drawing a track', href: guide('event/track') },
+    picture: "Example: the demo's track in 3D by day, with the line of the lap through its gates and round its flags",
+  },
+  fly: 'Fly the demo track',
+  night: {
+    heading: 'Lights that follow the action',
+    text: 'Put WLED lights on your gates, and choose what they do as pilots get ready, at the start and at the finish. During the race, the gates turn the colour of whoever is leading.',
+    link: { text: 'Setting up the lights', href: guide('event/lights') },
+    picture: "Example: the same track by night, with the gates the leader has passed lit in pink and the rest in blue",
+  },
+}
+
 export const hardware = {
   heading: 'Supported hardware',
   text: 'Plug in a timer and Lapstream runs the race on it, from the start tones to the last lap. NaeTime is supported too.',
@@ -93,6 +110,6 @@ export const firstRace = {
 
 // What the asterisks above refer to, at the foot of the page.
 export const smallPrint = {
-  text: "Lapstream is in beta, so try it at a practice day before you use it at an event. The LapRF has been tested indoors, and the FPVGate with one drone. RotorHazard and NaeTime haven't timed a real drone yet.",
+  text: "Lapstream is in beta, so try it at a practice day before you use it at an event. The LapRF has been tested indoors, and the FPVGate with one drone. RotorHazard and NaeTime haven't timed a real drone yet. The gates' lights have followed a race on two of them so far.",
   link: { text: 'How far each timer has been tested', href: `${guide('timer/index')}#choose-a-timer` },
 }

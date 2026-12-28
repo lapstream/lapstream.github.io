@@ -3,6 +3,7 @@ import FirstRace from '../components/home/FirstRace.astro'
 import Hardware from '../components/home/Hardware.astro'
 import SmallPrint from '../components/home/SmallPrint.astro'
 import Story from '../components/home/Story.astro'
+import Track from '../components/home/Track.astro'
 import { page } from '../data/homeText'
 import { DOWNLOAD, REPO } from '../data/links'
 import Base from '../layouts/Base.astro'
@@ -30,6 +31,7 @@ const about = {
 <Base title={page.title} description={page.description}>
   <script is:inline type="application/ld+json" slot="head" set:html={JSON.stringify(about)} />
   <Story />
+  <Track />
   <Hardware />
   <FirstRace />
   <SmallPrint />

@@ -17,6 +17,8 @@ export const menu = [
       'event/events': 'Make an event or copy an earlier one, then add its details, logo and sponsors, and draw the track map.',
       'event/pilots-and-teams': 'Add a pilot once and they can fly at every event after that. Add photos, put pilots in teams, and match other names they go by.',
       'event/choosing-a-format': 'Pick one of eight ready-made drone-racing formats, fit it to the number of pilots you have, and try it before the day.',
+      'event/track': "Draw the course your pilots fly, with its gates, flags and tunnels, see it in 3D, and share it for pilots to learn on their phones.",
+      'event/lights': 'Put WLED lights on your gates and flags, choose what they show at each moment of a race, and have them follow the leader.',
     },
   },
   {

@@ -1,9 +1,11 @@
+import { startDayToNight } from './dayToNight'
 import { startOneLine } from './oneLine'
 
 // Starts the home page's animation, unless the visitor's system asks for less motion, and lets them
 // change that here. The page's inline script has already decided, and left `moves` on <html>.
 const root = document.documentElement
 const track = document.querySelector<HTMLElement>('[data-one-line]')!
+const course = document.querySelector<HTMLElement>('[data-course]')!
 const play = document.querySelector<HTMLButtonElement>('[data-play]')!
 const toggle = document.querySelector<HTMLButtonElement>('[data-motion-switch]')!
 
@@ -16,7 +18,9 @@ function show() {
   play.hidden = moving
   toggle.hidden = false
   toggle.textContent = moving ? 'Turn the animation off' : 'Turn the animation on'
-  if (moving) startOneLine(track)
+  if (!moving) return
+  startOneLine(track)
+  startDayToNight(course)
 }
 
 function turnOn() {

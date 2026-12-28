@@ -1,0 +1,73 @@
+---
+// The course by day, for pilots to learn, and then by night with its lights on: the same view twice, so that one can
+// give way to the other. src/scripts/dayToNight.ts does that as the page is scrolled; without it they are one above
+// the other.
+import { Image } from 'astro:assets'
+import day from '../../assets/track/day.png'
+import night from '../../assets/track/night.png'
+import { DEMO_TRACK, lapLine } from '../../data/demoTrack'
+import { track } from '../../data/homeText'
+import NoteMark from './NoteMark.astro'
+
+const parts = [
+  { name: 'day', t: track.day, picture: day },
+  { name: 'night', t: track.night, picture: night },
+]
+---
+
+<div class="course" data-course>
+  <div class="view">
+    {parts.map(({ name, t, picture }) => (
+      <section class:list={['part', name]} data-part={name}>
+        <div class="words">
+          <h2>{t.heading}</h2>
+          <p>{t.text}{name === 'night' && <NoteMark />} <a href={t.link.href}>{t.link.text}</a></p>
+          {name === 'day' && <p class="fly"><a href={DEMO_TRACK}>{track.fly}</a></p>}
+        </div>
+        <div class="picture" role="img" aria-label={t.picture}>
+          <Image src={picture} alt="" widths={[800, 1200, 1700, picture.width]} sizes="(min-width: 800px) 68vw, 100vw" format="webp" quality={82} />
+          <svg viewBox={`0 0 ${picture.width / 2} ${picture.height / 2}`} aria-hidden="true"><path d={lapLine} pathLength="1" /></svg>
+        </div>
+      </section>
+    ))}
+  </div>
+</div>
+
+<style>
+  .part { box-sizing: border-box; position: relative; display: grid; gap: 24px; align-items: center; padding: 9vh 0 6vh; overflow: hidden; isolation: isolate; }
+  /* Each picture's own ground, so that it has no edges. */
+  .day { --line: var(--raspberry); background: #b4c49c; color: var(--ink); }
+  .night { --line: var(--amber); background: var(--ink); }
+  .words { position: relative; z-index: 1; padding: 0 5vw; }
+  h2 { max-width: 11ch; font-size: clamp(42px, 5.4vw, 92px); line-height: 1.02; }
+  p { margin-top: 20px; max-width: 37ch; text-wrap: pretty; }
+  .fly a { display: inline-block; padding: 12px 24px; background: var(--ink); color: var(--paper); font-size: 21px; font-weight: 600; text-decoration: none; }
+  .fly a:hover { text-decoration: underline; }
+  .picture { position: relative; }
+  /* The ground's lines fade out at the left and the foot, where the page goes on past the picture. */
+  .picture img { display: block; width: 100%; height: auto; mask: linear-gradient(90deg, transparent, #000 4%), linear-gradient(0deg, transparent, #000 8%); mask-composite: intersect; }
+  svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  path { fill: none; stroke: var(--line); stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; }
+
+  @media (min-width: 800px) {
+    .part { grid-template-columns: 32vw 68vw; gap: 0; min-height: min(100vh, 62vw); padding: 0; }
+    /* The line comes in from the top of the page. On a phone's still page the words are there. */
+    svg { overflow: visible; }
+    .words { padding: 0 0 0 5vw; width: min(33vw, 560px); }
+  }
+
+  /* One in front of the other, the night uncovered from the foot of the screen up. */
+  .live { height: 340vh; height: 340lvh; }
+  .live .view { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden; }
+  .live .part { position: absolute; inset: 0; min-height: 0; padding: 0; }
+  .live .night { clip-path: inset(calc((1 - var(--night, 0)) * 100%) 0 0 0); }
+  .live svg { overflow: visible; }
+  .live .day path { stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--flown, 0)); }
+  @media (max-width: 799px) {
+    .live .part { align-content: center; }
+    .live .picture { order: -1; }
+    .live p { margin-top: 10px; font-size: 18px; line-height: 1.35; }
+    .live .fly { margin-top: 16px; }
+    .live h2 { max-width: none; font-size: clamp(34px, 10.5vw, 60px); }
+  }
+</style>
