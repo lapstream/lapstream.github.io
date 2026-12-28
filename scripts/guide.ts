@@ -1,5 +1,6 @@
 // Fetches the user guide from the Lapstream repository, at the release pinned in src/data/guide.ts,
-// and turns its pages from VitePress's Markdown into Starlight's. Runs before each dev, check and build.
+// and turns its pages from VitePress's Markdown into Starlight's. Fetches the track viewer too, which
+// src/pages/track.astro uses as it is. Runs before each dev, check and build.
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
@@ -8,19 +9,23 @@ import { guide, REPO } from '../src/data/links.ts'
 
 const SOURCE = '.guide/source'
 const GUIDE_DIR = `${SOURCE}/guide`
+// The viewer, and the parts of the app it is made from.
+const VIEWER_DIR = 'frontend/viewer'
+const VIEWER_PARTS = ['frontend/components/track', 'frontend/lib', 'frontend/styles', 'server/shared']
 const OUT = '.guide/pages/docs'
 const IMAGE_WIDTH = 690 // The guide's column, for the images that don't give a width.
 const CALLOUTS: Record<string, string> = { info: 'note', tip: 'tip', warning: 'caution', danger: 'danger' }
 
 const git = (...args: string[]) => execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] }).trim()
-const fetched = () => existsSync(`${SOURCE}/.git`) && git('-C', SOURCE, 'rev-parse', 'HEAD') === RELEASE.commit
+const fetched = () => existsSync(`${SOURCE}/${VIEWER_DIR}`) && git('-C', SOURCE, 'rev-parse', 'HEAD') === RELEASE.commit
 
 function fetchGuide() {
   if (fetched()) return
   console.log(`Fetching the guide from Lapstream ${RELEASE.tag}`)
   rmSync(SOURCE, { recursive: true, force: true })
   git('-c', 'advice.detachedHead=false', 'clone', '--quiet', '--depth=1', '--filter=blob:none', '--sparse', `--branch=${RELEASE.tag}`, REPO, SOURCE)
-  git('-C', SOURCE, 'sparse-checkout', 'set', 'guide')
+  git('-C', SOURCE, 'sparse-checkout', 'set', 'guide', VIEWER_DIR, ...VIEWER_PARTS)
+  if (!existsSync(`${SOURCE}/${VIEWER_DIR}`)) throw new Error(`Lapstream ${RELEASE.tag} has no track viewer, which the page at /track/ needs.`)
   // A tag can be moved, and what it points at is published as it is.
   if (!fetched()) throw new Error(`Lapstream's ${RELEASE.tag} isn't commit ${RELEASE.commit}, as src/data/guide.ts says it is.`)
 }

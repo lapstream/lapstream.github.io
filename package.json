@@ -24,7 +24,8 @@
     "@astrojs/starlight": "^0.43.4",
     "@fontsource/anton": "^5.3.1",
     "@fontsource/barlow-semi-condensed": "^5.3.1",
-    "astro": "^7.5.3"
+    "astro": "^7.5.3",
+    "three": "^0.184.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",

@@ -2,7 +2,11 @@ import { satteri } from '@astrojs/markdown-satteri'
 import sitemap from '@astrojs/sitemap'
 import starlight from '@astrojs/starlight'
 import { defineConfig } from 'astro/config'
+import { fileURLToPath } from 'node:url'
 import { menu } from './src/data/guide.ts'
+
+// Where the track viewer's files say their imports are.
+const source = (path) => fileURLToPath(new URL(`./.guide/source/${path}`, import.meta.url))
 
 const slug = (page) => `docs/${page}`.replace(/\/index$/, '')
 
@@ -11,6 +15,7 @@ export default defineConfig({
   devToolbar: { enabled: false },
   // The guide gives its headings anchors, and its images widths, in curly brackets.
   markdown: { processor: satteri({ features: { attributes: true } }) },
+  vite: { resolve: { alias: { '@shared': source('server/shared'), '@': source('frontend') } } },
   integrations: [
     starlight({
       title: 'Lapstream guide',
@@ -33,6 +38,7 @@ export default defineConfig({
         ThemeProvider: './src/components/docs/ThemeProvider.astro',
       },
     }),
-    sitemap(),
+    // Nothing to find there without a track's link.
+    sitemap({ filter: (page) => !page.endsWith('/track/') }),
   ],
 })
