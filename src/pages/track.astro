@@ -1,9 +1,13 @@
 ---
 import '../../.guide/source/frontend/styles/tokens.css'
 import SharedHead from '../components/SharedHead.astro'
+import picture from '../assets/track/share.png'
 
 const title = 'A drone-racing track in 3D | Lapstream'
 const description = 'Look round the course on your phone, and fly a lap of it, before you fly it for real.'
+// Every track shows the same picture and words where its link is posted: the track is after the "#", which only a
+// browser sees. So the picture is a gate up close, not a course someone could take for theirs.
+const share = { image: picture, alt: 'A pilot\'s view of a gate with the racing line through it, and the words: Learn the track before you fly it' }
 ---
 
 <!doctype html>
@@ -16,10 +20,11 @@ const description = 'Look round the course on your phone, and fly a lap of it, b
     <meta name="robots" content="noindex" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Lapstream" />
-    <meta property="og:title" content={title} />
+    <meta property="og:locale" content="en_GB" />
+    <meta property="og:title" content="Fly this track in 3D" />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site)} />
-    <SharedHead />
+    {/* No og:url: it would be the address without the track, and a site may send people there instead of to the link. */}
+    <SharedHead share={share} />
     <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
