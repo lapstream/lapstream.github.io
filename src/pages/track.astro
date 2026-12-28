@@ -5,8 +5,8 @@ import picture from '../assets/track/share.png'
 
 const title = 'A drone-racing track in 3D | Lapstream'
 const description = 'Look round the course on your phone, and fly a lap of it, before you fly it for real.'
-// Every track shows the same picture and words where its link is posted: the track is after the "#", which only a
-// browser sees. So the picture is a gate up close, not a course someone could take for theirs.
+// Every track shows the same picture and words where its link is posted, as nothing here can draw one for each. So the
+// picture is a gate up close, not a course someone could take for theirs.
 const share = { image: picture, alt: 'A pilot\'s view of a gate with the racing line through it, and the words: Learn the track before you fly it' }
 ---
 
@@ -37,7 +37,14 @@ const share = { image: picture, alt: 'A pilot\'s view of a gate with the racing 
       // The app's own page for pilots, from the release in src/data/guide.ts.
       import { openTrackViewer } from '../../.guide/source/frontend/viewer/trackViewer.js'
 
+      // A link has the track after a "?", as Discord drops what is after a "#" from the link in its preview. The page in
+      // 0.5.0 only looks after the "#", so the track is there while it does. TODO: remove this once the release in
+      // src/data/guide.ts is a later one, which looks in both.
+      const { href, search } = window.location
+      const track = new URLSearchParams(search).get('t')
+      if (track) history.replaceState(null, '', `#${track}`)
       openTrackViewer(document.querySelector('main')!, { home: '/' })
+      if (track) history.replaceState(null, '', href)
     </script>
   </body>
 </html>
