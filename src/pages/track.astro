@@ -36,15 +36,7 @@ const share = { image: picture, alt: 'A pilot\'s view of a gate with the racing 
     <script>
       // The app's own page for pilots, from the release in src/data/guide.ts.
       import { openTrackViewer } from '../../.guide/source/frontend/viewer/trackViewer.js'
-
-      // A link has the track after a "?", as Discord drops what is after a "#" from the link in its preview. The page in
-      // 0.5.0 only looks after the "#", so the track is there while it does. TODO: remove this once the release in
-      // src/data/guide.ts is a later one, which looks in both.
-      const { href, search } = window.location
-      const track = new URLSearchParams(search).get('t')
-      if (track) history.replaceState(null, '', `#${track}`)
       openTrackViewer(document.querySelector('main')!, { home: '/' })
-      if (track) history.replaceState(null, '', href)
     </script>
   </body>
 </html>

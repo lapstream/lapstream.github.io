@@ -38,7 +38,8 @@ When Lapstream has a new release:
 
 `/track/` draws the track inside the link that opened it, for pilots to learn it on their phones. The page itself is the
 app's (`frontend/viewer/` in the Lapstream repository), fetched from the same release as the guide and never copied
-here. Nobody's track reaches the site: it is after the `#` in the address, which a browser doesn't send.
+here. The track is after a `?` in the address, so GitHub Pages is sent it, but the site keeps nothing. Links shared from
+0.5.0 have it after a `#`, and still open.
 
 When it starts to use another folder of the app, add that to `VIEWER_PARTS` in `scripts/guide.ts`. The `three` package
 here should be the version the app has.
