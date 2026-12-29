@@ -103,13 +103,13 @@ export const hardware = {
 
 export const firstRace = {
   heading: 'Run your first race now',
-  text: 'No timer? The demo has a virtual one: Lapstream makes up the laps for twelve made-up pilots, and you run the race. Lapstream is free and open source, and it runs on Windows.',
+  text: 'No timer? The demo has a virtual one: Lapstream makes up the laps for twelve made-up pilots, and you run the race. Lapstream is free and open source, and it runs on Windows and Linux.',
   download: { text: 'Download Lapstream', href: DOWNLOAD },
   tutorial: { text: 'Follow the tutorial', href: guide('tutorial/index') },
 }
 
 // What the asterisks above refer to, at the foot of the page.
 export const smallPrint = {
-  text: "Lapstream is in beta, so try it at a practice day before you use it at an event. The LapRF has been tested indoors, and the FPVGate with one drone. RotorHazard and NaeTime haven't timed a real drone yet. The gates' lights have followed a race on two of them so far.",
+  text: "Lapstream is in beta, so try it at a practice day before you use it at an event. On Linux, it has been tried on Linux Mint, but nobody has tested the graphics in OBS there yet. The LapRF has been tested indoors, and the FPVGate with one drone. RotorHazard and NaeTime haven't timed a real drone yet. The gates' lights have followed a race on two of them so far.",
   link: { text: 'How far each timer has been tested', href: `${guide('timer/index')}#choose-a-timer` },
 }

@@ -1,5 +1,5 @@
 // The release of Lapstream whose user guide the site publishes. To publish a newer one, change both.
-export const RELEASE = { tag: 'v0.5.1', commit: '217e9392fa3fd3462d6bf6c35b8e340ce1fb6757' }
+export const RELEASE = { tag: 'v0.6.0', commit: '545dfa16371e6a77933ed082e731db130588ba39' }
 
 // The guide's menu, in the order of its own (`guide/.vitepress/config.mjs` in the Lapstream
 // repository). Each page has a description for search engines and the guide's front page.
