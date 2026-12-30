@@ -1,5 +1,5 @@
 // The release of Lapstream whose user guide the site publishes. To publish a newer one, change both.
-export const RELEASE = { tag: 'v0.6.0', commit: '545dfa16371e6a77933ed082e731db130588ba39' }
+export const RELEASE = { tag: 'v0.6.1', commit: 'be3d61c5bf23aea691bd573d947944b13b19a326' }
 
 // The guide's menu, in the order of its own (`guide/.vitepress/config.mjs` in the Lapstream
 // repository). Each page has a description for search engines and the guide's front page.
@@ -19,6 +19,7 @@ export const menu = [
       'event/choosing-a-format': 'Pick one of eight ready-made drone-racing formats, fit it to the number of pilots you have, and try it before the day.',
       'event/track': "Draw the course your pilots fly, with its gates, flags and tunnels, see it in 3D, and share it for pilots to learn on their phones.",
       'event/lights': 'Put WLED lights on your gates and flags, choose what they show at each moment of a race, and have them follow the leader.',
+      'event/network': 'Keep spectators off the network you race on, choose who gets each password, and let an admin sign in from another device.',
     },
   },
   {
