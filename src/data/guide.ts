@@ -1,5 +1,5 @@
 // The release of Lapstream whose user guide the site publishes. To publish a newer one, change both.
-export const RELEASE = { tag: 'v0.6.1', commit: 'be3d61c5bf23aea691bd573d947944b13b19a326' }
+export const RELEASE = { tag: 'v0.7.0', commit: '0c233ae7a00d3a4ba579041ff383410f0c401fcb' }
 
 // The guide's menu, in the order of its own (`guide/.vitepress/config.mjs` in the Lapstream
 // repository). Each page has a description for search engines and the guide's front page.
@@ -15,8 +15,8 @@ export const menu = [
     label: 'Set up your event',
     pages: {
       'event/events': 'Make an event or copy an earlier one, then add its details, logo and sponsors, and draw the track map.',
-      'event/pilots-and-teams': 'Add a pilot once and they can fly at every event after that. Add photos, put pilots in teams, and match other names they go by.',
-      'event/choosing-a-format': 'Pick one of eight ready-made drone-racing formats, fit it to the number of pilots you have, and try it before the day.',
+      'event/pilots-and-teams': 'Add a pilot once and they can fly at every event after that. Enter them in an event, and sort them into classes, disciplines, categories and teams.',
+      'event/choosing-a-format': 'Pick one of nine ready-made drone-racing formats, fit it to the number of pilots you have, and try it before the day.',
       'event/track': "Draw the course your pilots fly, with its gates, flags and tunnels, see it in 3D, and share it for pilots to learn on their phones.",
       'event/lights': 'Put WLED lights on your gates and flags, choose what they show at each moment of a race, and have them follow the leader.',
       'event/network': 'Keep spectators off the network you race on, choose who gets each password, and let an admin sign in from another device.',
@@ -31,7 +31,7 @@ export const menu = [
       'timer/fpvgate': 'Connect an open-source FPVGate timer to Lapstream: what you need, the ways to connect it, and what to check if nothing arrives.',
       'timer/naetime': 'Connect a NaeTime timer to Lapstream: the firmware it needs, how to connect it, automatic or manual levels, and what to check if nothing arrives.',
       'timer/other-system': 'Keep running races in your own timing software, and use its results for your format, standings and stream graphics.',
-      'timer/levels': 'Set the levels on a LapRF, RotorHazard, FPVGate or NaeTime timer so that real laps are counted and laps nobody flew are not.',
+      'timer/levels': 'Set the levels on a LapRF, RotorHazard, FPVGate or NaeTime timer so that real laps are counted and laps nobody flew are not, with a threshold of their own for a pilot it keeps missing.',
     },
   },
   {
